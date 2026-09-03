@@ -47,7 +47,12 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 }
 .navbtn:hover{background:rgba(255,255,255,.09)}
 .navbtn.on{background:var(--org-400);color:#12212F;font-weight:700;border-left-color:var(--org-700)}
+.navbtn:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.navEmpty{margin:2px 10px 10px;font-size:12.5px;color:rgba(220,230,242,.55);font-style:italic}
 .main{flex:1;padding:20px 24px 60px;min-width:0}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.badge.cat{background:var(--navy-100);color:var(--navy-700);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600}
+.badge.type{background:#FCEEDB;color:var(--org-700);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600}
 
 /* ---------- cards / forms ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:16px}
@@ -86,6 +91,7 @@ textarea{resize:vertical;min-height:74px;line-height:1.6}
 /* ---------- buttons ---------- */
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .btn{border:1px solid var(--line);background:#fff;color:var(--navy-700);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn:disabled,.btn.cta:disabled{opacity:.45;cursor:not-allowed;filter:none;background:#EEF1F4;border-color:var(--line);color:var(--ink-2)}
 .btn:hover{background:var(--navy-100)}
 .btn.primary{background:var(--org-400);border-color:var(--org-700);color:#12212F}
 .btn.primary:hover{filter:brightness(1.05)}
@@ -140,6 +146,43 @@ code{background:#EEF2F7;border-radius:4px;padding:0 4px;font-size:.92em}
 .rad{display:flex;gap:7px;align-items:flex-start;cursor:pointer;font-size:13.5px;line-height:1.45;flex:1 1 260px}
 .rad input{width:16px;height:16px;flex:0 0 auto;margin-top:2px;accent-color:var(--org-700)}
 
+/* ---------- Wizard: step indicator ระดับบนสุด (คนละชั้นกับ .step มินิสเต็ปเดิมด้านใน) ---------- */
+.wiz-bar{
+  display:flex;gap:0;margin-bottom:18px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);box-shadow:var(--sh);padding:14px 10px;overflow-x:auto;
+}
+.wiz-dot{
+  display:flex;flex-direction:column;align-items:center;gap:5px;flex:1 1 0;min-width:96px;
+  cursor:default;position:relative;padding:0 4px;
+}
+.wiz-dot.clickable{cursor:pointer}
+.wiz-dot::before{
+  content:'';position:absolute;top:15px;left:-50%;width:100%;height:2px;background:var(--line);z-index:0;
+}
+.wiz-dot:first-child::before{display:none}
+.wiz-dot.done::before{background:var(--org-400)}
+.wiz-num{
+  width:32px;height:32px;border-radius:999px;background:var(--bg);border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--ink-2);
+  position:relative;z-index:1;flex:0 0 auto;
+}
+.wiz-dot.done .wiz-num{background:var(--org-400);border-color:var(--org-700);color:#12212F}
+.wiz-dot.current .wiz-num{background:var(--navy-700);border-color:var(--navy-700);color:#fff}
+.wiz-label{font-size:12px;text-align:center;color:var(--ink-2);line-height:1.3}
+.wiz-dot.current .wiz-label{color:var(--navy-700);font-weight:700}
+.wiz-panel{display:none}
+.wiz-panel.on{display:block}
+.wiz-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.wiz-nav .spacer2{flex:1}
+.err-field{border-color:var(--bad) !important;outline-color:var(--bad) !important}
+.err-msg{color:var(--bad);font-size:12.5px;margin-top:3px;display:flex;gap:5px;align-items:flex-start}
+.dl-reason{font-size:12.5px;color:var(--warn);margin-top:6px}
+@media(max-width:860px){
+  .wiz-dot{min-width:64px}
+  .wiz-label{display:none}
+  .wiz-dot.current .wiz-label{display:block;position:absolute;top:38px;white-space:nowrap;left:50%;transform:translateX(-50%);background:var(--card);padding:1px 6px;border-radius:4px;box-shadow:var(--sh);z-index:2}
+}
+
 /* ---------- modal ---------- */
 .mask{position:fixed;inset:0;background:rgba(15,30,46,.55);display:none;z-index:50;padding:24px;overflow:auto}
 .mask.on{display:block}
@@ -168,6 +211,10 @@ code{background:#EEF2F7;border-radius:4px;padding:0 4px;font-size:.92em}
   .navbtn.on{border-color:var(--org-700)}
   .main{padding:14px}
   .pv{font-size:12.5px;max-height:360px}
+  /* พื้นที่กดขั้นต่ำบนมือถือ — ปุ่มแท็บเดิมสูง 32px เตี้ยเกินไปสำหรับการแตะด้วยนิ้ว */
+  .tab{padding:9px 16px;min-height:40px}
+  .btn{min-height:40px}
+  .mic{min-height:40px}
 }
 </style>
 </head>
@@ -185,77 +232,132 @@ code{background:#EEF2F7;border-radius:4px;padding:0 4px;font-size:.92em}
 <div class="wrap">
   <nav class="side" id="side"></nav>
   <main class="main">
-    <div class="card" id="formCard">
-      <h3 id="tplName">—</h3>
-      <p class="hint" id="tplHint"></p>
-      <div class="step" id="stepKind">
-        <div class="step-n">ขั้นที่ ๑</div>
-        <div class="step-b">
-          <div class="step-t">เอกสารนี้เป็นหนังสือชนิดใด</div>
-          <div class="step-h">เลือกก่อนกรอกข้อมูล — กำหนดแบบฟอร์มตามระเบียบงานสารบรรณที่ Gemini ต้องใช้</div>
-          <div class="kinds">
-            <button class="kind" id="kExt" onclick="setKind('external')">
-              <b>หนังสือภายนอก</b><span>กระดาษตราครุฑ แบบที่ ๑ · มี "เรียน" และ "ขอแสดงความนับถือ" · ติดต่อนอกหน่วยงาน</span>
-            </button>
-            <button class="kind" id="kInt" onclick="setKind('internal')">
-              <b>หนังสือภายใน (บันทึกข้อความ)</b><span>กระดาษบันทึกข้อความ แบบที่ ๒ · ไม่มีคำลงท้าย · ติดต่อภายในกระทรวง/กรม/จังหวัด</span>
-            </button>
+
+    <div class="wiz-bar" id="wizBar" role="tablist" aria-label="ขั้นตอนการสร้างหนังสือ"></div>
+
+    <!-- ========== ขั้นตอนที่ ๑ — ข้อมูลหน่วยงาน ========== -->
+    <div class="wiz-panel" id="wizPanel1">
+      <div class="card">
+        <h3>ขั้นตอนที่ ๑ — ข้อมูลหน่วยงาน</h3>
+        <p class="hint">เลือกระดับหน่วยงานและกรอกข้อมูลผู้ส่ง กรอกครั้งเดียวใช้ได้กับหนังสือทุกฉบับที่จะสร้างต่อจากนี้ — บันทึกไว้ในเครื่องนี้เท่านั้น</p>
+        <div id="wizStep1Fields"></div>
+      </div>
+      <div class="wiz-nav">
+        <span class="spacer2"></span>
+        <button class="btn cta" onclick="wizNext()">ถัดไป: รายละเอียดหนังสือ →</button>
+      </div>
+    </div>
+
+    <!-- ========== ขั้นตอนที่ ๒ — รายละเอียดหนังสือ ========== -->
+    <div class="wiz-panel" id="wizPanel2">
+      <div class="card" id="formCard">
+        <h3 id="tplName">—</h3>
+        <div id="tplBadges" class="badges"></div>
+        <p class="hint" id="tplHint"></p>
+        <div class="step" id="stepKind">
+          <div class="step-n">ก่อนอื่น</div>
+          <div class="step-b">
+            <div class="step-t">เอกสารนี้เป็นหนังสือชนิดใด?</div>
+            <div class="step-h">ต้องการติดต่อภายในหรือภายนอกหน่วยงาน? เลือกก่อนกรอกข้อมูล — กำหนดแบบฟอร์มตามระเบียบงานสารบรรณที่ Gemini ต้องใช้</div>
+            <div class="kinds">
+              <button class="kind" id="kExt" onclick="setKind('external')">
+                <b>หนังสือภายนอก</b><span>กระดาษตราครุฑ แบบที่ ๑ · มี "เรียน" และ "ขอแสดงความนับถือ" · ติดต่อนอกหน่วยงาน</span>
+              </button>
+              <button class="kind" id="kInt" onclick="setKind('internal')">
+                <b>หนังสือภายใน (บันทึกข้อความ)</b><span>กระดาษบันทึกข้อความ แบบที่ ๒ · ไม่มีคำลงท้าย · ติดต่อภายในกระทรวง/กรม/จังหวัด</span>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="step">
-        <div class="step-n">ขั้นที่ ๒</div>
-        <div class="step-b">
-          <div class="step-t">กรอกข้อมูล</div>
+        <div class="tabs">
+          <button class="tab on" id="tabForm" onclick="setMode('form')">โหมดฟอร์ม</button>
+          <button class="tab" id="tabFree" onclick="setMode('free')">โหมดพิมพ์อิสระ 🎤</button>
+        </div>
+
+        <div class="opts">
+          <label class="opt-chk">
+            <input type="checkbox" id="optMask" onchange="toggleMask(this.checked)">
+            <span><b>ปิดบังข้อมูลส่วนบุคคล</b> — ไม่ส่งชื่อจริง เบอร์โทร และอีเมล ไปให้ Gemini
+            ให้เว้นจุดไข่ปลาไว้ท้ายหนังสือ แล้วกรอกเองตอนพิมพ์</span>
+          </label>
+          <div class="opt-sel">
+            <label for="optOut">รูปแบบผลลัพธ์ที่ขอจาก Gemini</label>
+            <select id="optOut" onchange="setOut(this.value)"></select>
+          </div>
+        </div>
+        <div id="fields"></div>
+        <p class="mictip" id="micTip" style="display:none">
+          <span>⚠️</span>
+          <span>ปุ่มไมโครโฟนส่งเสียงไปแปลงที่เซิร์ฟเวอร์ของ Google <b>อย่าพูดเลขบัตรประชาชน เลขบัญชีธนาคาร หรือข้อมูลอ่อนไหวใส่ไมโครโฟน</b></span>
+        </p>
+        <div class="btns">
+          <button class="btn" onclick="clearForm()">ล้างฟอร์ม</button>
         </div>
       </div>
-
-      <div class="tabs">
-        <button class="tab on" id="tabForm" onclick="setMode('form')">โหมดฟอร์ม</button>
-        <button class="tab" id="tabFree" onclick="setMode('free')">โหมดพิมพ์อิสระ 🎤</button>
-      </div>
-
-      <div class="opts">
-        <label class="opt-chk">
-          <input type="checkbox" id="optMask" onchange="toggleMask(this.checked)">
-          <span><b>ปิดบังข้อมูลส่วนบุคคล</b> — ไม่ส่งชื่อจริง เบอร์โทร และอีเมล ไปให้ Gemini
-          ให้เว้นจุดไข่ปลาไว้ท้ายหนังสือ แล้วกรอกเองตอนพิมพ์</span>
-        </label>
-        <div class="opt-sel">
-          <label for="optOut">รูปแบบผลลัพธ์ที่ขอจาก Gemini</label>
-          <select id="optOut" onchange="setOut(this.value)"></select>
-        </div>
-      </div>
-      <div id="fields"></div>
-      <p class="mictip" id="micTip" style="display:none">
-        <span>⚠️</span>
-        <span>ปุ่มไมโครโฟนส่งเสียงไปแปลงที่เซิร์ฟเวอร์ของ Google <b>อย่าพูดเลขบัตรประชาชน เลขบัญชีธนาคาร หรือข้อมูลอ่อนไหวใส่ไมโครโฟน</b></span>
-      </p>
-      <div class="btns">
-        <button class="btn" onclick="clearForm()">ล้างฟอร์ม</button>
+      <div class="wiz-nav">
+        <button class="btn" onclick="wizBack()">← ย้อนกลับ</button>
+        <span class="spacer2"></span>
+        <button class="btn cta" onclick="wizNext()">ถัดไป: สร้าง Prompt →</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="pvhead">
-        <h3 style="margin:0">Prompt ที่ได้</h3>
-        <span class="badge pdpa">✓ มีคำสั่งตรวจ PDPA</span>
-        <span class="badge pdpa" id="bMask"></span>
-        <span class="cnt" id="cnt"></span>
+    <!-- ========== ขั้นตอนที่ ๓ — สร้าง Prompt ========== -->
+    <div class="wiz-panel" id="wizPanel3">
+      <div class="card">
+        <h3>สรุปข้อมูลก่อนสร้าง Prompt</h3>
+        <p class="hint">ตรวจสอบให้ถูกต้องก่อนคัดลอกไปใช้ — กด "← ย้อนกลับ" เพื่อแก้ไขได้ทุกเมื่อ</p>
+        <div id="wizSummary"></div>
       </div>
-      <pre class="pv" id="pv">เลือกประเภทเอกสารจากเมนูด้านซ้าย</pre>
-      <div class="btns">
-        <button class="btn cta" onclick="copyOpen()">🚀 คัดลอก + เปิด Gemini</button>
-        <button class="btn primary" onclick="copyOnly()">📋 คัดลอกอย่างเดียว</button>
+      <div class="card">
+        <div class="pvhead">
+          <h3 style="margin:0">Prompt พร้อมใช้งาน</h3>
+          <span class="badge pdpa">✓ มีคำสั่งตรวจ PDPA</span>
+          <span class="badge pdpa" id="bMask"></span>
+          <span class="cnt" id="cnt"></span>
+        </div>
+        <p class="hint">นี่คือ <b>Prompt</b> สำหรับสั่งให้ AI ร่างหนังสือ — ยังไม่ใช่หนังสือฉบับสมบูรณ์ คัดลอกข้อความด้านล่าง แล้วนำไปวางใน Gemini, ChatGPT หรือ Claude เพื่อให้ AI ร่างหนังสือราชการให้</p>
+        <pre class="pv" id="pv">เลือกประเภทเอกสารจากเมนูด้านซ้าย</pre>
+        <div class="btns">
+          <button class="btn cta" onclick="copyOnly()">📋 คัดลอก Prompt</button>
+          <span id="copyStatus" class="badge pdpa" style="display:none" role="status" aria-live="polite">✓ คัดลอกแล้ว</span>
+        </div>
+      </div>
+      <div class="wiz-nav">
+        <button class="btn" onclick="wizBack()">← ย้อนกลับ</button>
+        <span class="spacer2"></span>
+        <button class="btn cta" onclick="wizNext()">ถัดไป: รับร่างจาก AI →</button>
       </div>
     </div>
 
+    <!-- ========== ขั้นตอนที่ ๔ — รับร่างจาก AI ========== -->
+    <div class="wiz-panel" id="wizPanel4">
+      <div class="card">
+        <h3>ขั้นตอนที่ ๔ — รับร่างจาก AI</h3>
+        <p class="hint">ระบบนี้ไม่ส่ง Prompt หรือข้อมูลของท่านไปยัง AI ภายนอกให้อัตโนมัติ ท่านต้องทำ ๓ ขั้นตอนนี้เอง:</p>
+        <ol style="margin:0 0 14px;padding-right:0;padding-left:22px;line-height:1.9">
+          <li>คัดลอก Prompt จากขั้นตอนที่แล้ว (หรือกดปุ่มด้านล่างเพื่อคัดลอกและเปิด Gemini ในแท็บใหม่)</li>
+          <li>นำไปวางในหน้าต่างของ Gemini, ChatGPT หรือ Claude ที่เปิดไว้</li>
+          <li>เมื่อ AI ร่างหนังสือเสร็จ ให้คัดลอกร่างนั้นกลับมาวางในขั้นตอนถัดไป</li>
+        </ol>
+        <div class="btns">
+          <button class="btn cta" onclick="copyOpen()">🚀 คัดลอก Prompt + เปิด Gemini แท็บใหม่</button>
+        </div>
+        <p class="mictip"><span>ℹ️</span><span>ลิงก์เปิดในแท็บใหม่ (target ใหม่ พร้อม <code>rel="noopener noreferrer"</code>) ท่านวางร่างที่ได้กลับมาในขั้นตอนถัดไปด้วยตนเอง</span></p>
+      </div>
+      <div class="wiz-nav">
+        <button class="btn" onclick="wizBack()">← ย้อนกลับ</button>
+        <span class="spacer2"></span>
+        <button class="btn cta" onclick="wizNext()">ถัดไป: วางร่างที่ได้ →</button>
+      </div>
+    </div>
+
+    <!-- ========== ขั้นตอนที่ ๕ — ตรวจสอบและดาวน์โหลด ========== -->
+    <div class="wiz-panel" id="wizPanel5">
     <div class="card">
-      <h3>📄 แปลงร่างที่ได้จาก Gemini เป็นไฟล์ Word (.docx)</h3>
+      <h3>📄 ขั้นตอนที่ ๕ — ตรวจสอบและดาวน์โหลด</h3>
       <p class="hint">
-        Gemini ไม่สามารถส่งไฟล์ Word ให้ดาวน์โหลดได้โดยตรง จึงให้คัดลอกร่างที่ Gemini ตอบกลับมาวางที่นี่
-        แล้วกดปุ่มดาวน์โหลด ระบบจะสร้างไฟล์ <b>.docx</b> พร้อมตราครุฑให้ในเครื่องคุณเอง ตามฟอนต์และขอบกระดาษที่เลือกด้านล่าง
+        วางร่างหนังสือจาก AI ที่นี่ แล้วแก้ไขได้ตามต้องการก่อนดาวน์โหลด ระบบจะสร้างไฟล์ <b>.docx</b> พร้อมตราครุฑให้ในเครื่องคุณเอง
         (ทำงานออฟไลน์ ไม่ส่งข้อความออกนอกเครื่อง)
       </p>
       <p class="mictip"><span>⚠️</span>
@@ -264,7 +366,8 @@ code{background:#EEF2F7;border-radius:4px;padding:0 4px;font-size:.92em}
         ถ้าเกิดเหตุนี้ ให้เปิดตัวเลือก "ซ่อมบรรทัดที่ติดกัน" ด้านล่าง (เปิดไว้เป็นค่าเริ่มต้น)</span></p>
       <div class="grid">
         <div class="f wide">
-          <label for="docxIn">วางร่างเอกสารที่ Gemini ตอบกลับมา</label>
+          <label for="docxIn">วางร่างหนังสือจาก AI ที่นี่ — แก้ไขได้ก่อนดาวน์โหลด</label>
+          <span class="note">ท่านต้องคัดลอกผลลัพธ์จาก AI กลับมาวางเอง ระบบไม่ดึงข้อมูลจาก AI ให้อัตโนมัติ</span>
           <textarea id="docxIn" rows="9" placeholder="วางเฉพาะร่างเอกสาร หรือวางทั้งคำตอบก็ได้ ระบบจะตัดส่วนผลตรวจ PDPA ออกให้"></textarea>
         </div>
         <div class="f">
@@ -298,14 +401,23 @@ code{background:#EEF2F7;border-radius:4px;padding:0 4px;font-size:.92em}
         <label class="opt-chk"><input type="checkbox" id="docxMd" checked>
           <span>ล้างสัญลักษณ์ Markdown ที่ติดมา (<code>**</code> <code>#</code> <code>-</code> นำหน้าบรรทัด)</span></label>
       </div>
+      <p class="hint" style="margin-top:10px"><b>ก่อนดาวน์โหลด โปรดตรวจสอบ:</b> ผู้รับหนังสือ ถูกต้อง · วันที่/เวลา/สถานที่ ครบถ้วน · ชื่อผู้ลงนาม (ถ้าปิดบังไว้ ต้องเติมเองในไฟล์ Word ภายหลัง)</p>
       <div class="btns">
-        <button class="btn cta" onclick="makeWord()">⬇️ ดาวน์โหลดเป็นไฟล์ .docx</button>
+        <button class="btn cta" id="btnDownload" onclick="makeWord()">⬇️ ดาวน์โหลดเป็นไฟล์ .docx</button>
       </div>
+      <p class="dl-reason" id="dlReason" role="status" aria-live="polite"></p>
       <p class="mictip"><span>ℹ️</span>
         <span>ระบบจัดผังให้ตามแบบฟอร์มราชการ: บรรทัด <b>ที่/หัวกระดาษ</b> ใช้ tab ชิดขวา ·
         <b>เรื่อง เรียน อ้างถึง</b> เยื้อง ๑ ซม. · <b>สิ่งที่ส่งมาด้วย</b> เยื้อง ๒.๒๕ ซม. ·
         เนื้อความย่อหน้า ๒.๕ ซม. จัดชิดขอบแบบไทย · <b>ขอแสดงความนับถือ</b> และบล็อกลงนามเยื้อง ๖.๓ ซม.</span></p>
     </div>
+      <div class="wiz-nav">
+        <button class="btn" onclick="wizBack()">← ย้อนกลับ</button>
+        <span class="spacer2"></span>
+        <button class="btn" onclick="wizStartOver()">🔄 เริ่มใหม่</button>
+      </div>
+    </div>
+
   </main>
 </div>
 
@@ -344,7 +456,7 @@ code{background:#EEF2F7;border-radius:4px;padding:0 4px;font-size:.92em}
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
 <script>
@@ -365,7 +477,10 @@ const DEFAULTS = {
      ให้กรอกผ่านหน้า "ตั้งค่าหน่วยงาน" ซึ่งเก็บไว้ในเครื่องผู้ใช้เอง */
   signerName:    '',
   signerPos:     'พัฒนาการจังหวัดเชียงราย',
-  governorName:  '',
+  /* ไม่มีช่อง "ชื่อผู้ว่าราชการจังหวัด" โดยตั้งใจ — ในหนังสือที่ลงนามในนามจังหวัด
+     บล็อกลงนามใช้ "ปฏิบัติราชการแทน ผู้ว่าราชการจังหวัด..." ซึ่งเป็น "ตำแหน่ง" ไม่ใช่ชื่อบุคคล
+     จึงประกอบจาก s.province ได้เองอยู่แล้ว (ดู levelOf().actFor) ไม่ต้องให้ผู้ใช้กรอกชื่อ
+     ส่วนกรณีต้องระบุชื่อประธานในพิธี ใช้ช่อง "ชื่อประธาน" ในแบบฟอร์มคำกล่าวโดยตรง */
   coordName:     '',
   coordPos:      'นักวิชาการพัฒนาชุมชนชำนาญการ',
   coordMobile:   '',
@@ -377,30 +492,35 @@ const DEFAULTS = {
   districtAddress:    '',
   districtBookPrefix: '',
   districtSignerName: '',
-  districtTel:        ''
+  districtTel:        '',
+  /* ระดับหน่วยงานของผู้ใช้เอง — คุมว่าหน้าตั้งค่าแสดงกลุ่มช่องใดเป็นหลัก
+     ไม่กระทบ logic การร่างหนังสือ (ยังเลือก "ลงนามในนาม" เป็นระดับใดก็ได้เสมอในทุกแบบฟอร์ม)
+     ค่าเริ่มต้น 'province' เพื่อความเข้ากันได้กับผู้ใช้เดิมที่เคยกรอกข้อมูลระดับจังหวัดไว้แล้ว */
+  orgLevel: 'province'
 };
 
+/* องค์ประกอบที่ ๓ ของแต่ละแถว: 'all' แสดงทุกระดับ, 'province'/'district' แสดงเฉพาะระดับนั้น
+   ป้องกันผู้ใช้ระดับอำเภอต้องเห็น/กรอกช่องระดับจังหวัดที่ไม่เกี่ยวข้องกับตนเอง (และในทางกลับกัน) */
 const SETTINGS_FIELDS = [
-  ['province','จังหวัด'],
-  ['officeName','ชื่อสำนักงาน (ใช้เป็นหัวกระดาษเมื่อลงนามในนามสำนักงาน)'],
-  ['hallName','ชื่อศาลากลาง (ใช้เป็นหัวกระดาษเมื่อลงนามในนามจังหวัด)'],
-  ['address','ที่อยู่ (บรรทัดใต้หัวกระดาษ)'],
-  ['bookPrefix','เลขที่หนังสือ ส่วนหน้า'],
-  ['groupName','กลุ่มงาน'],
-  ['signerName','ชื่อผู้ลงนาม'],
-  ['signerPos','ตำแหน่งผู้ลงนาม'],
-  ['governorName','ชื่อผู้ว่าราชการจังหวัด'],
-  ['coordName','ชื่อผู้ประสานงาน'],
-  ['coordPos','ตำแหน่งผู้ประสานงาน'],
-  ['coordMobile','มือถือผู้ประสานงาน'],
-  ['officeTel','โทรศัพท์สำนักงาน'],
-  ['email','ไปรษณีย์อิเล็กทรอนิกส์'],
-  ['fiscalYear','ปีงบประมาณ (เลขไทย)'],
-  ['district','— ระดับอำเภอ — ชื่ออำเภอ (เว้นว่างได้ถ้าไม่ร่างในนามอำเภอ)'],
-  ['districtAddress','ที่อยู่อำเภอ (บรรทัดใต้หัวกระดาษ)'],
-  ['districtBookPrefix','เลขที่หนังสืออำเภอ ส่วนหน้า'],
-  ['districtSignerName','ชื่อพัฒนาการอำเภอ'],
-  ['districtTel','โทรศัพท์ สนง.พช.อำเภอ']
+  ['province','จังหวัด','all'],   /* label เปลี่ยนเป็น "จังหวัดต้นสังกัด" อัตโนมัติเมื่อ orgLevel เป็นอำเภอ */
+  ['officeName','ชื่อสำนักงาน (ใช้เป็นหัวกระดาษเมื่อลงนามในนามสำนักงาน)','province'],
+  ['hallName','ชื่อศาลากลาง (ใช้เป็นหัวกระดาษเมื่อลงนามในนามจังหวัด)','province'],
+  ['address','ที่อยู่ (บรรทัดใต้หัวกระดาษ)','province'],
+  ['bookPrefix','เลขที่หนังสือ ส่วนหน้า','province'],
+  ['groupName','กลุ่มงาน','all'],
+  ['signerName','ชื่อผู้ลงนาม','province'],
+  ['signerPos','ตำแหน่งผู้ลงนาม','province'],
+  ['coordName','ชื่อผู้ประสานงาน','all'],
+  ['coordPos','ตำแหน่งผู้ประสานงาน','all'],
+  ['coordMobile','มือถือผู้ประสานงาน','all'],
+  ['officeTel','โทรศัพท์สำนักงาน','all'],
+  ['email','ไปรษณีย์อิเล็กทรอนิกส์','all'],
+  ['fiscalYear','ปีงบประมาณ (เลขไทย)','all'],
+  ['district','ชื่ออำเภอ (เว้นว่างได้ถ้าไม่ร่างในนามอำเภอ)','district'],
+  ['districtAddress','ที่อยู่อำเภอ (บรรทัดใต้หัวกระดาษ)','district'],
+  ['districtBookPrefix','เลขที่หนังสืออำเภอ ส่วนหน้า','district'],
+  ['districtSignerName','ชื่อพัฒนาการอำเภอ','district'],
+  ['districtTel','โทรศัพท์ สนง.พช.อำเภอ','district']
 ];
 
 function S(){
@@ -475,14 +595,17 @@ function PS(){
   const s = S();
   if (!OPTS.mask) return s;
   const m = Object.assign({}, s);
-  m.signerName = DOTS; m.governorName = DOTS; m.coordName = DOTS;
+  m.signerName = DOTS; m.coordName = DOTS;
   m.coordMobile = DOTS; m.officeTel = DOTS; m.email = DOTS;
   m.districtSignerName = DOTS; m.districtTel = DOTS;
   m._masked = true;
   return m;
 }
 
-/* กวาดค่าจริงที่อาจหลุดมาทางค่าตั้งต้นของช่องกรอก */
+/* กวาดค่าจริงที่อาจหลุดมาทางค่าตั้งต้นของช่องกรอก
+   หมายเหตุ: คง 'governorName' ไว้ในรายการ แม้จะเอาช่องกรอกออกจากหน้าตั้งค่าแล้ว
+   เพราะผู้ใช้เดิมอาจมีค่านี้ค้างอยู่ใน localStorage — ถ้าเขาพิมพ์ชื่อเดียวกันลงช่อง "ชื่อประธาน"
+   ระบบจะยังปิดบังให้ ส่วนผู้ใช้ใหม่ที่ไม่มีค่านี้ ลูปจะข้ามไปเองเพราะค่าว่าง (ไม่มีผลข้างเคียง) */
 function scrub(txt){
   if (!OPTS.mask) return txt;
   const s = S();
@@ -691,15 +814,54 @@ const STYLE_RULES = [
   '- ห้ามใส่คำอธิบายหรือหมายเหตุของ AI ปนอยู่ในตัวร่าง'
 ].join('\n');
 
+/* ห้ามแทรกรายการใหม่กลางอาร์เรย์นี้ — หลายเทมเพลตอ้างอิงด้วยดัชนีตัวเลขตรง ๆ
+   (เช่น CLOSINGS[0], CLOSINGS[3], CLOSINGS[4], CLOSINGS[5]) เพิ่มรายการใหม่ได้เฉพาะ "ต่อท้าย" เท่านั้น */
 const CLOSINGS = [
-  'จึงเรียนมาเพื่อพิจารณา และขอขอบคุณมา ณ โอกาสนี้',
-  'จึงเรียนมาเพื่อโปรดพิจารณา และขอขอบคุณมา ณ โอกาสนี้',
-  'จึงเรียนมาเพื่อพิจารณา และขอขอบพระคุณมา ณ โอกาสนี้',
-  'จึงเรียนมาเพื่อโปรดพิจารณาให้ความอนุเคราะห์ และขอขอบคุณมา ณ โอกาสนี้',
-  'จึงเรียนมาเพื่อทราบ และขอขอบคุณมา ณ โอกาสนี้',
-  'จึงเรียนมาเพื่อพิจารณาดำเนินการ',
-  'จึงเรียนมาเพื่อพิจารณา'
+  'จึงเรียนมาเพื่อพิจารณา และขอขอบคุณมา ณ โอกาสนี้',           // 0
+  'จึงเรียนมาเพื่อโปรดพิจารณา และขอขอบคุณมา ณ โอกาสนี้',        // 1
+  'จึงเรียนมาเพื่อพิจารณา และขอขอบพระคุณมา ณ โอกาสนี้',         // 2
+  'จึงเรียนมาเพื่อโปรดพิจารณาให้ความอนุเคราะห์ และขอขอบคุณมา ณ โอกาสนี้', // 3
+  'จึงเรียนมาเพื่อทราบ และขอขอบคุณมา ณ โอกาสนี้',               // 4
+  'จึงเรียนมาเพื่อพิจารณาดำเนินการ',                            // 5
+  'จึงเรียนมาเพื่อพิจารณา',                                     // 6
+  /* เพิ่มใหม่แบบต่อท้าย (additive) — ครอบวัตถุประสงค์ทั่วไปที่ขาดอยู่ ไม่กระทบดัชนีเดิมข้างบน */
+  'จึงเรียนมาเพื่อทราบ',                                        // 7
+  'จึงเรียนมาเพื่อดำเนินการ',                                   // 8
+  'จึงเรียนมาเพื่อโปรดพิจารณา',                                 // 9
+  'จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ',                          // 10
+  'จึงเรียนมาเพื่อแจ้งผู้เกี่ยวข้องทราบและถือปฏิบัติ'            // 11
 ];
+/* ตัวเลือก "ระบุเอง" — ใช้ค่าคงที่เดียวกันทั้งวรรคปิดท้ายและผู้รับ เพื่อไม่ให้สะกดเพี้ยนคนละที่ */
+const CUSTOM_OPT = 'ระบุเอง';
+CLOSINGS.push(CUSTOM_OPT);   // ดัชนี 12 — ต้องอยู่ท้ายสุดเสมอ
+
+/* วรรคปิดท้ายเฉพาะแบบฟอร์ม "หนังสือเชิญวิทยากร" — ข้อความตายตัวตามที่กำหนดไว้เป๊ะ ห้ามปรับถ้อยคำ
+   หมายเหตุ: ข้อ ๑ ไม่มีช่องว่างหน้า "และ" (พิจารณาและ) ข้อ ๒ มีช่องว่าง (พิจารณา และ)
+   เป็นความแตกต่างที่ตั้งใจตามข้อกำหนด ไม่ใช่ typo — แสดงเฉพาะแบบฟอร์มนี้เท่านั้น ไม่ปนกับ CLOSINGS ที่ใช้ร่วมกับแบบฟอร์มอื่น */
+const SPEAKER_CLOSINGS = [
+  'จึงเรียนมาเพื่อพิจารณาและขอขอบคุณมา ณ โอกาสนี้',
+  'จึงเรียนมาเพื่อโปรดพิจารณา และขอขอบคุณมา ณ โอกาสนี้'
+];
+/* ฟิลด์วรรคปิดท้ายเฉพาะแบบฟอร์มเชิญวิทยากร — ๒ ตัวเลือกแรกเป็นสำนวนเฉพาะทาง ตามด้วยตัวเลือกทั่วไปที่เหลือ (รวม "ระบุเอง") */
+const SPEAKER_CLOSE_FIELD = {k:'closing', l:'วรรคปิดท้าย', t:'select', o:SPEAKER_CLOSINGS.concat(CLOSINGS),
+  n:'๒ ตัวเลือกแรกเป็นสำนวนเฉพาะการเชิญวิทยากร ที่เหลือเป็นวรรคปิดท้ายทั่วไป หรือเลือก "ระบุเอง" ท้ายรายการ'};
+
+/* helper กลาง — จุดเดียวที่ตัดสินวรรคปิดท้ายจริงที่จะใช้ในร่าง
+   ป้องกันการต่อ string กระจายหลายจุด: ถ้าเลือก "ระบุเอง" ใช้ข้อความผู้ใช้ตรง ๆ
+   ไม่เติมคำว่า "และ"/"ขอขอบคุณมา ณ โอกาสนี้" ต่อท้ายซ้ำอีกเด็ดขาด */
+function resolveClosing(v, fallback){
+  if (v.closing === CUSTOM_OPT){
+    /* เลือก "ระบุเอง" แต่ยังไม่พิมพ์อะไร ต้องตกกลับ fallback ไม่ใช่คืนคำว่า "ระบุเอง" ตรง ๆ
+       (v.closing เป็นสตริง "ระบุเอง" ที่ truthy จึงต้องเช็คกรณีนี้แยกก่อน || fallback ด้านล่าง) */
+    return (v.closingCustom || '').trim() || fallback;
+  }
+  return v.closing || fallback;
+}
+/* ฟิลด์ช่องกรอกวรรคปิดท้ายแบบระบุเอง — แสดงเฉพาะตอนเลือก "ระบุเอง" เท่านั้น (ผ่าน showIf) */
+const CLOSE_CUSTOM_FIELD = {k:'closingCustom', l:'วรรคปิดท้าย (ระบุเอง)', t:'ta', rows:2, w:1,
+  showIf:function(v){ return v.closing === CUSTOM_OPT; },
+  p:'พิมพ์วรรคปิดท้ายของท่านเอง เช่น จึงเรียนมาเพื่อโปรดทราบและถือปฏิบัติต่อไป',
+  n:'ระบบจะใช้ข้อความนี้ตรงตัว ไม่เติมคำว่า "และขอขอบคุณ" ต่อท้ายให้อัตโนมัติ'};
 
 /* =========================================================
    ๓) บล็อก PDPA — บังคับต่อท้ายทุก prompt
@@ -767,7 +929,6 @@ function orgSec(s){
       ['ตำแหน่งผู้ลงนาม', s.signerPos],
       ['ชื่อ-นามสกุลผู้ลงนาม', hide],
       ['ตำแหน่งผู้ว่าราชการจังหวัด', 'ผู้ว่าราชการจังหวัด' + s.province],
-      ['ชื่อ-นามสกุลผู้ว่าราชการจังหวัด', hide],
       ['ตำแหน่งผู้ประสานงาน', s.coordPos],
       ['ชื่อ-นามสกุลและหมายเลขโทรศัพท์ผู้ประสานงาน', hide],
       ['โทรศัพท์สำนักงาน', hide],
@@ -780,7 +941,7 @@ function orgSec(s){
     ['สำนักงาน', s.officeName],
     ['กลุ่มงานเจ้าของเรื่อง', s.groupName],
     ['ผู้ลงนาม', s.signerName + ' ' + s.signerPos],
-    ['ผู้ว่าราชการจังหวัด', s.governorName],
+    ['ตำแหน่งผู้ว่าราชการจังหวัด', 'ผู้ว่าราชการจังหวัด' + s.province],
     ['ผู้ประสานงาน', s.coordName + ' ' + s.coordPos + ' โทร. ' + s.coordMobile],
     ['โทรศัพท์สำนักงาน', s.officeTel],
     ['ไปรษณีย์อิเล็กทรอนิกส์', s.email],
@@ -795,8 +956,8 @@ const BEHALF_OPTS = [
   'อำเภอ (ถึงหน่วยงานภายนอก)',
   'สำนักงานพัฒนาชุมชนอำเภอ (ถึงหน่วยงานภายนอก)'
 ];
-const BEHALF_FIELD = {k:'behalf',l:'ลงนามในนาม',t:'select',o:BEHALF_OPTS,
-  n:'เปลี่ยนหัวกระดาษ เลขที่หนังสือ ประธานประโยค และบล็อกลงนามทั้งฉบับ — ๒ ตัวเลือกล่างต้องตั้งค่าข้อมูลอำเภอในหน้าตั้งค่าก่อน'};
+const BEHALF_FIELD = {k:'behalf',l:'ลงนามในนาม',t:'select',o:BEHALF_OPTS,reactive:true,
+  n:'เปลี่ยนหัวกระดาษ เลขที่หนังสือ ประธานประโยค และบล็อกลงนามทั้งฉบับ — ๒ ตัวเลือกล่างต้องตั้งค่าข้อมูลอำเภอในหน้าตั้งค่าก่อน (ตัวเลือกผู้รับด้านล่างจะเปลี่ยนตามนี้ด้วย)'};
 function behalfOf(v){
   var b = v.behalf || '';
   if (b.indexOf('สำนักงานพัฒนาชุมชนอำเภอ') === 0) return 'districtOffice';
@@ -804,7 +965,51 @@ function behalfOf(v){
   if (b.indexOf('สำนักงานพัฒนาชุมชนจังหวัด') === 0) return 'office';
   return 'province';
 }
-const CLOSE_FIELD = {k:'closing',l:'วรรคปิดท้าย',t:'select',o:CLOSINGS,n:'เลือกตามระดับผู้รับ — ถึงคณบดี/ผู้ใหญ่ใช้ "ขอขอบพระคุณ"'};
+const CLOSE_FIELD = {k:'closing',l:'วรรคปิดท้าย',t:'select',o:CLOSINGS,n:'เลือกตามระดับผู้รับ — ถึงคณบดี/ผู้ใหญ่ใช้ "ขอขอบพระคุณ" หรือเลือก "ระบุเอง" ท้ายรายการ'};
+
+/* =========================================================
+   ระบบผู้รับหนังสือแบบมีโครงสร้าง (ตำแหน่ง + หน่วยงาน แยกจากกัน)
+   ตัวเลือกกรองตาม "ลงนามในนาม" (ผู้ส่ง) เพื่อไม่ให้ผู้รับจากบริบทเดิมติดค้าง
+   เช่น อำเภอส่งถึงจังหวัด จะไม่เห็น "นายอำเภอทุกอำเภอ" ซึ่งเป็นบริบทตรงข้าม (จังหวัด->อำเภอ)
+   ========================================================= */
+function recipientOptions(vals){
+  const behalf = behalfOf(vals);
+  if (behalf === 'district' || behalf === 'districtOffice'){
+    return ['พัฒนาการจังหวัด (จังหวัดต้นสังกัด)','สำนักงานพัฒนาชุมชนจังหวัด (จังหวัดต้นสังกัด)','ผู้ว่าราชการจังหวัด (จังหวัดต้นสังกัด)', CUSTOM_OPT];
+  }
+  if (behalf === 'office'){
+    /* สนง.พช.จังหวัด มักติดต่อหน่วยงานพี่น้องระดับจังหวัดด้วยกัน (เช่น ขอใช้ห้องประชุม) เป็นค่าแรก */
+    return ['หัวหน้าสำนักงานจังหวัด (ต้นสังกัด)','นายอำเภอ (ระบุชื่ออำเภอในช่องด้านล่าง)','พัฒนาการอำเภอ (ระบุชื่ออำเภอในช่องด้านล่าง)','หัวหน้าส่วนราชการ/หน่วยงานภายนอก', CUSTOM_OPT];
+  }
+  if (behalf === 'province'){
+    return ['นายอำเภอ (ระบุชื่ออำเภอในช่องด้านล่าง)','พัฒนาการอำเภอ (ระบุชื่ออำเภอในช่องด้านล่าง)','หัวหน้าส่วนราชการ/หน่วยงานภายนอก', CUSTOM_OPT];
+  }
+  return [CUSTOM_OPT];
+}
+const RECIPIENT_FIELDS = [
+  {k:'toPos', l:'ผู้รับหนังสือ', t:'select', reactive:true, w:1, optionsFn:recipientOptions,
+   n:'ตัวเลือกเปลี่ยนตาม "ลงนามในนาม" ด้านบน — เลือก "ระบุเอง" เพื่อกรอกตำแหน่ง/หน่วยงานผู้รับเอง'},
+  {k:'toPosCustom', l:'ตำแหน่งผู้รับ (ระบุเอง)', p:'เช่น คณบดีสำนักวิชาเทคโนโลยีดิจิทัลประยุกต์',
+   showIf:function(v){ return v.toPos === CUSTOM_OPT; }},
+  {k:'toOrgCustom', l:'หน่วยงานผู้รับ (ระบุเอง)', w:1, p:'เช่น มหาวิทยาลัยแม่ฟ้าหลวง',
+   showIf:function(v){ return v.toPos === CUSTOM_OPT; }}
+];
+/* คัดลอกชุดฟิลด์ผู้รับ พร้อมผูกเงื่อนไขเพิ่มเติม (เช่น แสดงเฉพาะตอน "ไม่เวียน") เข้ากับ showIf เดิมแบบ AND */
+function recipientFieldsIf(extraCond){
+  return RECIPIENT_FIELDS.map(function(f){
+    const orig = f.showIf;
+    return Object.assign({}, f, {showIf:function(v){ return extraCond(v) && (!orig || orig(v)); }});
+  });
+}
+/* จุดเดียวที่ตัดสินข้อความผู้รับจริงที่จะใช้ในร่าง — ตัดวงเล็บคำอธิบาย เช่น "(จังหวัดต้นสังกัด)" ออกก่อนใช้จริง */
+function resolveRecipient(v){
+  if (v.toPos === CUSTOM_OPT){
+    const pos = (v.toPosCustom||'').trim();
+    const org = (v.toOrgCustom||'').trim();
+    return [pos, org].filter(Boolean).join(' ');
+  }
+  return String(v.toPos||'').replace(/\s*\([^)]*\)\s*$/,'').trim();
+}
 
 const TEMPLATES = [];
 /* ---------- ๑. หนังสือเชิญวิทยากร ---------- */
@@ -817,8 +1022,7 @@ TEMPLATES.push({
     {k:'kind',l:'ลักษณะหนังสือ',t:'select',
      o:['ขอเชิญเป็นวิทยากร (ส่งถึงตัววิทยากรโดยตรง)','ขอความอนุเคราะห์วิทยากร (ส่งถึงหัวหน้าหน่วยงานให้ส่งบุคลากรมา)'],
      n:'เปลี่ยนทั้งชื่อเรื่องและสำนวนย่อหน้าที่สอง'},
-    {k:'to',l:'เรียน (ผู้รับหนังสือ)',p:'เช่น คณบดีสำนักวิชาเทคโนโลยีดิจิทัลประยุกต์ มหาวิทยาลัยแม่ฟ้าหลวง',w:1,
-     n:'เว้นว่างได้ ถ้าจะพิมพ์ชื่อผู้รับเองภายหลัง'},
+    ...RECIPIENT_FIELDS,
     {k:'project',l:'ชื่อโครงการ',t:'ta',rows:2,w:1,p:'ชื่อเต็มตามเอกสารโครงการ'},
     {k:'bg',l:'ความเป็นมา / กลุ่มเป้าหมาย / วัตถุประสงค์',t:'ta',rows:3,w:1,
      p:'เช่น กลุ่มเป้าหมายประกอบด้วย พัฒนาการอำเภอ และเจ้าหน้าที่ฯ จำนวน ๗๖ คน เพื่อพัฒนาศักยภาพ...'},
@@ -830,16 +1034,18 @@ TEMPLATES.push({
     {k:'fee',l:'ค่าตอบแทนวิทยากร (ถ้ามี)',p:'เว้นว่างได้ ถ้าไม่ต้องระบุในหนังสือ'},
     {k:'encl',l:'สิ่งที่ส่งมาด้วย',t:'ta',rows:2,w:1,d:'๑. ตารางการประชุม จำนวน ๑ ฉบับ\n๒. แบบตอบรับวิทยากร จำนวน ๑ ฉบับ'},
     {k:'form',l:'ให้ร่างแบบตอบรับแนบท้ายด้วยหรือไม่',t:'select',o:['ร่างแบบตอบรับให้ด้วย','ไม่ต้องร่างแบบตอบรับ']},
-    CLOSE_FIELD
+    SPEAKER_CLOSE_FIELD,
+    CLOSE_CUSTOM_FIELD
   ],
   build:function(v,s){
     var isReq = (v.kind||'').indexOf('ขอความอนุเคราะห์')===0;
+    var toText = resolveRecipient(v);
     return P([
       sec('บทบาท', ROLE),
       sec('งานที่ต้องทำ','ร่าง "' + (isReq?'หนังสือขอความอนุเคราะห์วิทยากร':'หนังสือขอเชิญเป็นวิทยากร') + '" ซึ่งเป็นหนังสือภายนอก ตามข้อมูลและโครงสร้างด้านล่าง'),
       orgSec(s),
       sec('ข้อมูลงานนี้', kv([
-        ['เรียน (ผู้รับหนังสือ)', v.to || '(เว้นว่างไว้ ใส่เครื่องหมายเว้นวรรคให้เจ้าหน้าที่กรอกภายหลัง)'],
+        ['เรียน (ผู้รับหนังสือ)', toText || '(เว้นว่างไว้ ใส่เครื่องหมายเว้นวรรคให้เจ้าหน้าที่กรอกภายหลัง)'],
         ['ชื่อโครงการ', v.project],
         ['ความเป็นมา/กลุ่มเป้าหมาย/วัตถุประสงค์', v.bg],
         ['วันที่ดำเนินโครงการ', v.projDate],
@@ -859,7 +1065,7 @@ TEMPLATES.push({
           (isReq ? 'จึงขอความอนุเคราะห์ท่านสนับสนุนวิทยากรให้ความรู้ หัวข้อ' : 'จึงขอเชิญท่านเป็นวิทยากร หัวข้อ') +
           ' ..." ใส่หัวข้อในเครื่องหมายอัญประกาศ ตามด้วยวัน-เวลา และสถานที่',
         '- ปิดย่อหน้าที่ ๒ ด้วยประโยคขอแบบตอบรับ: "ทั้งนี้ขอให้ส่งแบบตอบรับถึง' + s.officeName + ' ' + (v.due||'ภายในกำหนด') + ' ทางไปรษณีย์อิเล็กทรอนิกส์ ' + s.email + ' โดยมอบหมายให้ ' + s.coordName + ' ' + s.coordPos + ' หมายเลขโทรศัพท์ ' + s.coordMobile + ' เป็นผู้ประสานงาน รายละเอียดปรากฏตามสิ่งที่ส่งมาด้วย"',
-        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + (v.closing||CLOSINGS[0]) + '"',
+        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + resolveClosing(v, SPEAKER_CLOSINGS[0]) + '"',
         footBlock(s),
         (v.form||'').indexOf('ร่างแบบตอบรับให้')===0 ?
           '- ท้ายหนังสือ ให้ร่าง "แบบตอบรับวิทยากร" แยกหน้า ประกอบด้วย หัวเรื่องชื่อโครงการ/กิจกรรม/วันที่/สถานที่ แล้วตามด้วยช่องกรอก: ชื่อ-สกุลวิทยากร / ตำแหน่ง / ที่อยู่ / หมายเลขโทรศัพท์มือถือ / E-mail / ช่องเลือก ☐ สามารถเป็นวิทยากรได้ ☐ ไม่สามารถเป็นวิทยากรได้ / ลงชื่อ พร้อมวงเล็บชื่อ' : null
@@ -895,23 +1101,25 @@ TEMPLATES.push({
   freePh:'เช่น ขอบคุณคณบดีสำนักวิชาเทคโนโลยีดิจิทัลประยุกต์ ม.แม่ฟ้าหลวง ที่ส่งอาจารย์มาสอนทำแดชบอร์ด AI เมื่อ ๔ มิ.ย. ๒๕๖๙ อ้างหนังสือ ชร ๐๐๑๙.๑/๑๓๕๔๑ ลว. ๒๑ พ.ค. ๒๕๖๙',
   fields:[
     BEHALF_FIELD,
-    {k:'to',l:'เรียน (ผู้รับหนังสือ)',w:1,p:'เช่น คณบดีสำนักวิชาเทคโนโลยีดิจิทัลประยุกต์ มหาวิทยาลัยแม่ฟ้าหลวง'},
+    ...RECIPIENT_FIELDS,
     {k:'ref',l:'อ้างถึง (หนังสือฉบับเดิม)',w:1,p:'เช่น หนังสือจังหวัดเชียงราย ที่ ชร ๐๐๑๙.๑/๑๓๕๔๑ ลงวันที่ ๒๑ พฤษภาคม ๒๕๖๙',
      n:'หนังสือขอบคุณของ พช.เชียงราย ขึ้นต้นด้วย "ตามหนังสือที่อ้างถึง ... นั้น" เสมอ'},
     {k:'what',l:'เรื่องที่ขอความอนุเคราะห์ไว้เดิม',t:'ta',rows:3,w:1,
      p:'เช่น ขอความอนุเคราะห์วิทยากร (ชื่อ-ตำแหน่งวิทยากร) มาให้ความรู้ในการสร้างแดชบอร์ดด้วยเครื่องมือ AI แก่เจ้าหน้าที่พัฒนาชุมชน'},
     {k:'result',l:'ผลที่เกิดขึ้น',t:'ta',rows:2,w:1,p:'เช่น การฝึกอบรมได้เสร็จสิ้น และบรรลุตามเป้าหมายที่กำหนด'},
     {k:'when',l:'วันที่จัดกิจกรรม',p:'เช่น วันพฤหัสบดีที่ ๔ มิถุนายน ๒๕๖๙'},
-    CLOSE_FIELD
+    CLOSE_FIELD,
+    CLOSE_CUSTOM_FIELD
   ],
   build:function(v,s){
     var subj = levelOf(s, behalfOf(v)).subject;
+    var toText = resolveRecipient(v);
     return P([
       sec('บทบาท', ROLE),
       sec('งานที่ต้องทำ','ร่าง "หนังสือขอบคุณ" (หนังสือภายนอก) ตามข้อมูลและโครงสร้างด้านล่าง'),
       orgSec(s),
       sec('ข้อมูลงานนี้', kv([
-        ['เรียน (ผู้รับหนังสือ)', v.to],
+        ['เรียน (ผู้รับหนังสือ)', toText],
         ['อ้างถึง', v.ref],
         ['เรื่องที่ขอความอนุเคราะห์ไว้เดิม', v.what],
         ['ผลที่เกิดขึ้น', v.result],
@@ -923,7 +1131,7 @@ TEMPLATES.push({
         '- ชื่อเรื่อง ให้ใช้คำสั้น ๆ ว่า "ขอขอบคุณ" เท่านั้น',
         '- ย่อหน้าที่ ๑ ขึ้นต้น "ตามหนังสือที่อ้างถึง ' + subj + ' ได้ขอความอนุเคราะห์ ..." เล่าเรื่องเดิมให้ครบทั้งชื่อ ตำแหน่ง สังกัดของผู้ที่มาช่วย และเรื่องที่มาช่วย แล้วปิดย่อหน้าด้วยคำว่า "นั้น"',
         '- ย่อหน้าที่ ๒ เริ่มด้วยผลที่เกิดขึ้น แล้วต่อด้วย "' + subj + 'ขอขอบคุณท่านที่ได้ให้ความอนุเคราะห์ ... และหวังเป็นอย่างยิ่งว่าจะได้รับความอนุเคราะห์จากท่านอีกในโอกาสต่อไป"',
-        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + (v.closing||CLOSINGS[4]) + '"',
+        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + resolveClosing(v, CLOSINGS[4]) + '"',
         footBlock(s)
       ])),
       sec('ข้อกำหนดสำนวน', STYLE_RULES + '\n- หนังสือขอบคุณไม่ต้องมี "สิ่งที่ส่งมาด้วย"\n- ถ้าผู้รับเป็นผู้บริหารระดับสูง อธิการบดี หรือคณบดี ให้ใช้ "ขอขอบพระคุณ" แทน "ขอขอบคุณ" ในวรรคปิดท้าย'),
@@ -957,10 +1165,10 @@ TEMPLATES.push({
   freePh:'เช่น เชิญนายอำเภอทุกอำเภอส่งคนอำเภอละ ๒ คน ประชุมทบทวนผล CLEAR+ วันที่ ๒๓ มิ.ย. ๒๕๖๙ เวลา ๙-๑๒ น. ผ่าน Webex ตอบรับภายใน ๑๘ มิ.ย.',
   fields:[
     BEHALF_FIELD,
-    {k:'circular',l:'เป็นหนังสือเวียนหรือไม่',t:'select',
+    {k:'circular',l:'เป็นหนังสือเวียนหรือไม่',t:'select',reactive:true,
      o:['เวียน — ถึงนายอำเภอ ทุกอำเภอ','เวียน — ถึงพัฒนาการอำเภอ ทุกอำเภอ','ไม่เวียน — ระบุผู้รับเฉพาะราย'],
      n:'หนังสือเวียนใช้เลขที่แบบมี "ว" คั่น เช่น ' + DEFAULTS.bookPrefix + '/ว๒๒๐๒๓'},
-    {k:'to',l:'เรียน (กรณีไม่เวียน)',w:1,p:'เช่น ผู้อำนวยการสำนักงานกองทุนหมู่บ้านฯ สาขาเขต ๑'},
+    ...recipientFieldsIf(function(v){ return (v.circular||'').indexOf('ไม่เวียน')===0; }),
     {k:'subject',l:'เรื่อง',t:'ta',rows:2,w:1,p:'เช่น ขอเชิญประชุมทบทวนผลการขับเคลื่อนโครงการพัฒนาองค์กร พช.เชียงราย CLEAR+'},
     {k:'bg',l:'ความเป็นมา / วัตถุประสงค์',t:'ta',rows:3,w:1,
      p:'เช่น เพื่อถอดบทเรียนการขับเคลื่อนหน่วยงานที่มีผลการปฏิบัติงานและนวัตกรรมดีเด่น ตามประเด็นเน้นย้ำของกรมการพัฒนาชุมชน'},
@@ -972,11 +1180,12 @@ TEMPLATES.push({
     {k:'due',l:'กำหนดส่งแบบตอบรับ',p:'เช่น ภายในวันที่ ๑๘ มิถุนายน ๒๕๖๙ ทาง Google Form'},
     {k:'agenda',l:'ระเบียบวาระ (ถ้ามี)',t:'ta',rows:3,w:1,p:'ใส่ทีละบรรทัด เว้นว่างได้ถ้ายังไม่มี'},
     {k:'encl',l:'สิ่งที่ส่งมาด้วย',t:'ta',rows:2,w:1,d:'๑. กำหนดการ จำนวน ๑ ฉบับ\n๒. แบบตอบรับ จำนวน ๑ ฉบับ'},
-    CLOSE_FIELD
+    CLOSE_FIELD,
+    CLOSE_CUSTOM_FIELD
   ],
   build:function(v,s){
     var isCirc = (v.circular||'').indexOf('เวียน —')===0;
-    var toLine = isCirc ? ((v.circular.indexOf('พัฒนาการอำเภอ')>-1) ? 'พัฒนาการอำเภอ ทุกอำเภอ' : 'นายอำเภอทุกอำเภอ') : (v.to||'(เว้นว่างไว้)');
+    var toLine = isCirc ? ((v.circular.indexOf('พัฒนาการอำเภอ')>-1) ? 'พัฒนาการอำเภอ ทุกอำเภอ' : 'นายอำเภอทุกอำเภอ') : (resolveRecipient(v)||'(เว้นว่างไว้)');
     return P([
       sec('บทบาท', ROLE),
       sec('งานที่ต้องทำ','ร่าง "หนังสือเชิญประชุม" ซึ่งเป็นหนังสือภายนอก' + (isCirc?' ประเภทหนังสือเวียน':'') + ' ตามข้อมูลและโครงสร้างด้านล่าง'),
@@ -1001,7 +1210,7 @@ TEMPLATES.push({
         '- ย่อหน้าที่ ๒ ขึ้นต้น "เพื่อให้การดำเนินโครงการดังกล่าวเป็นไปด้วยความเรียบร้อย จึงขอให้ ..." แล้วระบุสิ่งที่ขอให้ผู้รับดำเนินการอย่างชัดเจน',
         '- ปิดย่อหน้าที่ ๒ ด้วยประโยคขอแบบตอบรับ: "และกรุณาส่งแบบตอบรับถึง' + s.officeName + ' ' + (v.due||'ภายในกำหนด') + ' โดยมอบหมายให้ ' + s.coordName + ' ' + s.coordPos + ' หมายเลขโทรศัพท์ ' + s.coordMobile + ' เป็นผู้ประสานงาน รายละเอียดปรากฏตามสิ่งที่ส่งมาด้วย"',
         v.agenda ? '- ถ้ามีระเบียบวาระ ให้แสดงเป็นรายการเลขไทยต่อจากย่อหน้าที่ ๒' : null,
-        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + (v.closing||CLOSINGS[5]) + '"',
+        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + resolveClosing(v, CLOSINGS[5]) + '"',
         footBlock(s)
       ])),
       sec('ข้อกำหนดสำนวน', STYLE_RULES),
@@ -1049,7 +1258,8 @@ TEMPLATES.push({
     {k:'schedule',l:'ตารางกำหนดส่ง (ถ้าต้องการ)',t:'ta',rows:3,w:1,
      p:'เช่น\nไตรมาสที่ ๑ (ต.ค. - ธ.ค. ๒๕๖๙) ส่งภายใน ๑๐ ม.ค. ๒๕๗๐\nไตรมาสที่ ๒ (ม.ค. - มี.ค. ๒๕๗๐) ส่งภายใน ๑๐ เม.ย. ๒๕๗๐'},
     {k:'encl',l:'สิ่งที่ส่งมาด้วย',t:'ta',rows:2,w:1,d:'๑. แบบรายงาน จำนวน ๑ ชุด\n๒. ปฏิทินกำหนดส่งรายงาน จำนวน ๑ ฉบับ'},
-    CLOSE_FIELD
+    CLOSE_FIELD,
+    CLOSE_CUSTOM_FIELD
   ],
   build:function(v,s){
     return P([
@@ -1078,7 +1288,7 @@ TEMPLATES.push({
         '- ย่อหน้าที่ ๒ ขึ้นต้น "เพื่อให้การรายงานผลการดำเนินงานเป็นไปด้วยความเรียบร้อยและทันตามห้วงเวลาที่กำหนด จึงขอให้อำเภอ ..." แล้วแสดงสิ่งที่ต้องทำเป็นรายการเลขไทย ๑. ๒. ๓. ประกอบด้วย ชื่อรายงาน รอบการรายงาน กำหนดส่ง ช่องทางส่ง และผู้รับผิดชอบ',
         v.schedule ? '- แสดงตารางกำหนดส่งเป็นตาราง ๒ คอลัมน์: ห้วงรายงาน | กำหนดส่ง' : null,
         '- ระบุผู้ประสานงาน: ' + s.coordName + ' ' + s.coordPos + ' หมายเลขโทรศัพท์ ' + s.coordMobile,
-        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + (v.closing||CLOSINGS[5]) + '"',
+        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + resolveClosing(v, CLOSINGS[5]) + '"',
         footBlock(s)
       ])),
       sec('ข้อกำหนดสำนวน', STYLE_RULES + '\n- หนังสือเวียนถึงอำเภอ ใช้สำนวนสั่งการที่สุภาพ เช่น "จึงขอให้อำเภอ" ไม่ใช้ "ขอความอนุเคราะห์"'),
@@ -1121,7 +1331,7 @@ TEMPLATES.push({
      p:'เช่น กิจกรรมหลัก การพัฒนาบุคลากรภาคการท่องเที่ยว\nกิจกรรมย่อย ๑.๒ การสร้างกิจกรรมเชิงอนุรักษ์สร้างสรรค์'},
     {k:'when',l:'วันที่จัดงาน',p:'เช่น วันที่ ๒๑ สิงหาคม ๒๕๖๙ เวลา ๐๙.๐๐ น.'},
     {k:'venue',l:'สถานที่',w:1,p:'เช่น โรงแรมเชียงรายแกรนด์รูม ตำบลท่าสาย อำเภอเมืองเชียงราย จังหวัดเชียงราย'},
-    {k:'chair',l:'ประธานในพิธี',w:1,p:'เช่น ผู้ว่าราชการจังหวัดเชียงราย (' + DEFAULTS.governorName + ')'},
+    {k:'chair',l:'ประธานในพิธี',w:1,p:'เช่น ผู้ว่าราชการจังหวัด' + DEFAULTS.province + ' (ระบุชื่อได้ถ้าต้องการ)'},
     {k:'days',l:'จำนวนวัน',t:'select',o:['๑ วัน','๒ วัน','๓ วัน','มากกว่า ๓ วัน']},
     {k:'items',l:'ลำดับกิจกรรม',t:'ta',rows:8,w:1,
      p:'พิมพ์คร่าว ๆ ทีละบรรทัด ระบบจะจัดรูปแบบ "เวลา xx.xx - xx.xx น." ให้เอง เช่น\n๘.๓๐ ลงทะเบียน\n๙.๓๐ ประธานเดินทางมาถึง ชมวีดิทัศน์\n๙.๔๐ พัฒนาการจังหวัดกล่าวรายงาน ประธานกล่าวเปิด มอบเกียรติบัตร ถ่ายภาพ\n๑๐.๓๐ เวทีเสวนา\n๑๒.๓๐ พักรับประทานอาหารกลางวัน'},
@@ -1203,7 +1413,7 @@ TEMPLATES.push({
     {k:'project',l:'ชื่อโครงการ',t:'ta',rows:2,w:1},
     {k:'when',l:'วันที่จัดงาน',p:'เช่น วันอังคารที่ ๙ ธันวาคม ๒๕๖๘'},
     {k:'venue',l:'สถานที่',w:1,p:'เช่น ห้องประชุมธรรมลังกา ชั้น ๓ ศาลากลางจังหวัดเชียงราย'},
-    {k:'chairName',l:'ชื่อประธาน',p:'เช่น ' + DEFAULTS.governorName, d:DEFAULTS.governorName},
+    {k:'chairName',l:'ชื่อประธาน',p:'ชื่อ-นามสกุลประธานในพิธี'},
     {k:'chairPos',l:'ตำแหน่งประธาน',p:'เช่น ผู้ว่าราชการจังหวัดเชียงราย', d:'ผู้ว่าราชการจังหวัด'+DEFAULTS.province},
     {k:'speaker',l:'ผู้กล่าวรายงาน',w:1,d:DEFAULTS.signerName+' '+DEFAULTS.signerPos},
     {k:'context',l:'ข้อมูลบริบท / สถิติหน่วยงาน',t:'ta',rows:3,w:1,
@@ -1371,7 +1581,7 @@ TEMPLATES.push({
      n:'ทั้งสองแบบเป็นโทนที่ สนง.พช.เชียงราย ใช้จริงสลับกัน'},
     {k:'when',l:'วัน-เวลาที่เกิดเหตุการณ์',w:1,p:'เช่น วันพฤหัสบดีที่ ๒๑ สิงหาคม ๒๕๖๙ เวลา ๐๙.๐๐ น.'},
     {k:'venue',l:'สถานที่',w:1},
-    {k:'chair',l:'ประธาน / ผู้มาเป็นเกียรติ',w:1,p:'เช่น ' + DEFAULTS.governorName + ' ผู้ว่าราชการจังหวัด' + DEFAULTS.province},
+    {k:'chair',l:'ประธาน / ผู้มาเป็นเกียรติ',w:1,p:'เช่น ผู้ว่าราชการจังหวัด' + DEFAULTS.province + ' (ระบุชื่อได้ถ้าต้องการ)'},
     {k:'who',l:'ใครจัด / ใครร่วม',t:'ta',rows:2,w:1,
      p:'เช่น สำนักงานพัฒนาชุมชนจังหวัดเชียงราย โดย ' + DEFAULTS.signerName + ' ' + DEFAULTS.signerPos + ' พร้อมด้วยเจ้าหน้าที่พัฒนาชุมชนจังหวัดและอำเภอ'},
     {k:'what',l:'เกิดอะไรขึ้น (ลำดับเหตุการณ์)',t:'ta',rows:5,w:1,
@@ -1452,7 +1662,7 @@ TEMPLATES.push({
     {k:'behalf',l:'ลงนามในนาม',t:'select',
      o:[BEHALF_OPTS[1],BEHALF_OPTS[0],BEHALF_OPTS[2],BEHALF_OPTS[3]],
      n:'ตัวอย่างจริงของ พช.เชียงราย ใช้ในนามสำนักงาน หัวกระดาษเป็นชื่อสำนักงาน'},
-    {k:'to',l:'เรียน (ผู้รับหนังสือ)',w:1,d:'หัวหน้าสำนักงานจังหวัด'+DEFAULTS.province},
+    ...RECIPIENT_FIELDS,
     {k:'room',l:'ชื่อห้องประชุมที่ขอใช้',w:1,p:'เช่น ห้องประชุมธรรมลังกา ชั้น ๓ ศาลากลางจังหวัดเชียงราย'},
     {k:'project',l:'ชื่อโครงการ/การประชุม',t:'ta',rows:2,w:1},
     {k:'bg',l:'ความเป็นมา',t:'ta',rows:2,w:1,
@@ -1462,17 +1672,19 @@ TEMPLATES.push({
     {k:'fee',l:'ขอยกเว้นค่าธรรมเนียมหรือไม่',t:'select',o:['ขอยกเว้นค่าธรรมเนียมด้วย','ไม่ต้องขอยกเว้น']},
     {k:'extra',l:'สิ่งที่ขอเพิ่มเติม (ถ้ามี)',t:'ta',rows:2,w:1,p:'เช่น ขออนุเคราะห์เครื่องเสียง โปรเจกเตอร์ และการจัดโต๊ะแบบกลุ่ม'},
     {k:'encl',l:'สิ่งที่ส่งมาด้วย',t:'ta',rows:2,w:1,d:'แบบขออนุญาตใช้ห้องประชุม จำนวน ๑ ฉบับ'},
-    CLOSE_FIELD
+    CLOSE_FIELD,
+    CLOSE_CUSTOM_FIELD
   ],
   build:function(v,s){
     var behalf = behalfOf(v);
     var subj = levelOf(s, behalf).subject;
+    var toText = resolveRecipient(v);
     return P([
       sec('บทบาท', ROLE),
       sec('งานที่ต้องทำ','ร่าง "หนังสือขอความอนุเคราะห์ใช้ห้องประชุม" ซึ่งเป็นหนังสือภายนอก (มีตราครุฑ ไม่ใช่บันทึกข้อความ)'),
       orgSec(s),
       sec('ข้อมูลงานนี้', kv([
-        ['เรียน (ผู้รับหนังสือ)', v.to],
+        ['เรียน (ผู้รับหนังสือ)', toText],
         ['ห้องประชุมที่ขอใช้', v.room],
         ['ชื่อโครงการ/การประชุม', v.project],
         ['ความเป็นมา', v.bg],
@@ -1490,7 +1702,7 @@ TEMPLATES.push({
         '- ย่อหน้าที่ ๒ ขึ้นต้น "เพื่อให้การดำเนินโครงการฯ ดังกล่าว เป็นไปด้วยความเรียบร้อยและบรรลุตามเป้าหมายที่กำหนด ' + subj + ' จึงขอความอนุเคราะห์ใช้" ตามด้วยชื่อห้องประชุมเต็ม พร้อมวัตถุประสงค์ "เพื่อเป็นสถานที่ประชุมฯ" วันที่และเวลา' +
           ((v.fee||'').indexOf('ขอยกเว้น')===0 ? ' แล้วปิดท้ายด้วย "และขอยกเว้นค่าธรรมเนียมในการใช้ห้องประชุม"' : ''),
         v.extra ? '- ถ้ามีสิ่งที่ขอเพิ่มเติม ให้ต่อท้ายย่อหน้าที่ ๒ ด้วยประโยคขออนุเคราะห์อุปกรณ์' : null,
-        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + (v.closing||CLOSINGS[3]) + '"',
+        '- วรรคปิดท้าย ใช้ข้อความนี้ตรงตัว: "' + resolveClosing(v, CLOSINGS[3]) + '"',
         footBlock(s)
       ])),
       sec('ข้อกำหนดสำนวน', STYLE_RULES + '\n- หนังสือขอใช้ห้องประชุมสั้น กระชับ ไม่เกิน ๒ ย่อหน้า'),
@@ -1956,10 +2168,10 @@ TEMPLATES.push({
 
 /* === TEMPLATES-END === */
 
-/* ชนิดเอกสารตามระเบียบงานสารบรรณ
+/* ชนิดเอกสารตามระเบียบงานสารบรรณ — ควบคุม "การจัดหน้า" (ครุฑ/บล็อกลงนาม)
    external = หนังสือภายนอก (กระดาษตราครุฑ แบบที่ ๑)
    internal = หนังสือภายใน/บันทึกข้อความ (แบบที่ ๒)
-   attach   = เอกสารแนบท้ายหนังสือราชการ
+   attach   = เอกสารแนบท้ายหนังสือราชการ (ไม่มีครุฑ ไม่มีบล็อกลงนาม)
    work     = เอกสารวิชาการ/แผนงาน */
 const DOCTYPE = {
   'หนังสือเชิญวิทยากร':'external',
@@ -1979,6 +2191,72 @@ const DOCTYPE = {
 TEMPLATES.forEach(function(t){ t.doctype = DOCTYPE[t.name] || 'work'; });
 
 /* =========================================================
+   ๔.๕) หมวดหมู่เมนู (docCat) — ควบคุม "การจัดกลุ่มที่ผู้ใช้เห็น"
+   แยกจาก doctype โดยตั้งใจ (doctype คุมรูปแบบกระดาษ, docCat คุมเมนู)
+   เพราะเอกสารบางชนิด เช่น ข่าวประชาสัมพันธ์ ใช้ doctype=attach (ไม่มีครุฑ)
+   แต่ควรอยู่ในเมนู "หนังสือประชาสัมพันธ์" ไม่ใช่ปนกับหนังสือภายนอกทั่วไป
+
+   ค่า key (ซ้าย) คือ canonical value ที่ใช้ตรวจสอบใน logic/automated test เสมอ
+   ห้ามใช้ label ข้อความ (ขวา) ในการเปรียบเทียบเงื่อนไข เพราะข้อความแก้ไขได้อิสระ
+   โดยไม่กระทบการจัดกลุ่มจริง — นี่คือสาเหตุเดิมที่ "หนังสือขอใช้ห้องประชุม"
+   (เป็นหนังสือภายนอกจริง) หลุดไปแสดงปนกับ "บันทึกขออนุมัติโครงการ"
+   (หนังสือภายใน) เพราะแต่เดิมใช้ label เดียวกัน ('📝 บันทึก / หนังสือขอ')
+   คุมทั้งการแสดงผลและ logic ปนกัน ========================================================= */
+/* แสดงเฉพาะหมวดที่มีแบบฟอร์มใช้งานได้จริง
+   หมวดตามระเบียบงานสารบรรณที่ยังไม่มีแบบฟอร์มในระบบ (หนังสือประทับตรา / หนังสือสั่งการ /
+   หนังสือที่เจ้าหน้าที่จัดทำหรือรับไว้เป็นหลักฐาน) ถูกนำออกจากเมนูตามที่ผู้ใช้ระบุ
+   เพื่อไม่ให้มีหัวข้อว่างเปล่ารกเมนู — ถ้าวันหลังมีแบบฟอร์มค่อยเพิ่มกลับเข้ามาได้ */
+const DOCCAT = {
+  EXTERNAL:  'หนังสือภายนอก',
+  MEMO:      'หนังสือภายใน (บันทึกข้อความ)',
+  PR:        'หนังสือประชาสัมพันธ์',
+  CEREMONY:  'งานกิจกรรมและพิธีการ',
+  DECISION:  'ข้อมูลเพื่อการตัดสินใจ'
+};
+const CAT_ORDER = ['EXTERNAL','MEMO','PR','CEREMONY','DECISION'];
+const CAT_ICON  = {EXTERNAL:'📮',MEMO:'🗒️',PR:'📣',CEREMONY:'🎪',DECISION:'🧭'};
+/* คำอธิบายหมวด (ใช้เมื่อใด) — แสดงเป็นหัวคำถามช่วยเลือกในเมนู */
+const CAT_DESC = {
+  EXTERNAL:  'ติดต่อกับหน่วยงาน/บุคคลภายนอกหน่วยงานของท่าน มีตราครุฑ ขึ้นต้น "เรียน" ลงท้าย "ขอแสดงความนับถือ"',
+  MEMO:      'ติดต่อกันภายในหน่วยงานเดียวกัน หรือเสนอผู้บังคับบัญชาในสายงานเดียวกัน ไม่มีคำลงท้าย',
+  PR:        'ประกาศหรือเผยแพร่ข้อมูลสู่สาธารณะ ไม่ใช่การติดต่อโต้ตอบกับผู้รับรายใดรายหนึ่ง',
+  CEREMONY:  'เอกสารประกอบพิธีการหรือกิจกรรม ไม่ใช่หนังสือราชการที่ต้องมีครุฑหรือลงนาม',
+  DECISION:  'เอกสารวิเคราะห์/วางแผนเพื่อประกอบการตัดสินใจของผู้บริหาร ไม่ใช่หนังสือโต้ตอบ'
+};
+const DOC_CATEGORY = {
+  'หนังสือเชิญวิทยากร':'EXTERNAL',
+  'หนังสือขอบคุณ':'EXTERNAL',
+  'หนังสือเชิญประชุม':'EXTERNAL',
+  'หนังสือแจ้งการรายงานประจำ':'EXTERNAL',
+  'หนังสือขอใช้ห้องประชุม':'EXTERNAL',   /* ย้ายออกจาก "บันทึก/หนังสือขอ" เดิม — นี่คือหนังสือภายนอกจริง */
+  'บันทึกขออนุมัติโครงการ':'MEMO',
+  'กำหนดการ':'CEREMONY',
+  'คำกล่าวรายงานวัตถุประสงค์':'CEREMONY',
+  'คำกล่าวเปิดกิจกรรม':'CEREMONY',
+  'ข่าวประชาสัมพันธ์':'PR',
+  'สร้างแบรนด์สินค้าชุมชน':'DECISION',
+  'กิจกรรมหมู่บ้านเศรษฐกิจพอเพียง':'DECISION',
+  'แผนพัฒนาชุมชนเชิงพื้นที่บูรณาการ':'DECISION'
+};
+/* หมายเหตุ: property "group:" ในแต่ละ TEMPLATES.push(...) ด้านบน เป็นค่าดั้งเดิม
+   ที่ถูกเขียนทับด้วย docCat ที่ถูกต้องด้านล่างนี้เสมอ (ไม่ใช้ค่า group เดิมแสดงผลอีกต่อไป)
+   คงพร็อพเพอร์ตี้เดิมไว้เพื่อลดความเสี่ยงจากการแก้ไข 13 จุดโดยไม่จำเป็น */
+TEMPLATES.forEach(function(t){
+  t.docCat = DOC_CATEGORY[t.name] || 'DECISION';
+  t.group  = DOCCAT[t.docCat];
+});
+
+/* automated test guard: ป้องกันหนังสือภายนอกกลับไปอยู่ในหมวดหนังสือภายในอีก
+   ตรวจตอนโหลดจริงทุกครั้ง ไม่ใช่แค่ไฟล์ทดสอบแยก เพื่อจับ regression ทันทีที่เกิด */
+(function assertNoMiscategorization(){
+  const offenders = TEMPLATES.filter(function(t){ return t.doctype === 'external' && t.docCat === 'MEMO'; })
+                              .concat(TEMPLATES.filter(function(t){ return t.doctype === 'internal' && t.docCat === 'EXTERNAL'; }));
+  if (offenders.length){
+    console.error('❌ พบหนังสือภายนอก/ภายในอยู่ผิดหมวด:', offenders.map(function(t){return t.name}));
+  }
+})();
+
+/* =========================================================
    ๔) UI
    ========================================================= */
 let cur = null, mode = 'form', vals = {}, freeText = '';
@@ -1988,25 +2266,52 @@ function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.
 
 function buildNav(){
   const nav = document.getElementById('side'); nav.innerHTML='';
-  let last = null;
-  TEMPLATES.forEach(function(t,i){
-    if (t.group !== last){ nav.appendChild(el('h2',null,t.group)); last = t.group; }
-    const b = el('button',{class:'navbtn','data-i':i}, t.icon + '  ' + t.name);
-    b.onclick = function(){ pick(i); };
-    nav.appendChild(b);
+  /* เรียงตามหมวดหมู่ตายตัว (CAT_ORDER) ไม่ใช่ลำดับที่แทรกใน TEMPLATES
+     จึงต้องอ้างอิง data-i (ดัชนีจริงใน TEMPLATES) แทนตำแหน่งใน DOM เสมอ
+     — ถ้าใช้ตำแหน่ง DOM (เช่นเดิม) การไฮไลต์ปุ่มที่เลือกจะผิดทันทีที่จัดกลุ่มใหม่ */
+  CAT_ORDER.forEach(function(catKey){
+    const items = TEMPLATES.filter(function(t){ return t.docCat === catKey; });
+    const h = el('h2',null, CAT_ICON[catKey] + ' ' + DOCCAT[catKey] + ' (' + items.length + ')');
+    h.title = CAT_DESC[catKey] || '';
+    nav.appendChild(h);
+    if (!items.length){
+      nav.appendChild(el('p',{class:'navEmpty'},'ยังไม่มีแบบฟอร์มในหมวดนี้ — อยู่ระหว่างจัดทำ'));
+      return;
+    }
+    items.forEach(function(t){
+      const i = TEMPLATES.indexOf(t);
+      const b = el('button',{class:'navbtn','data-i':String(i)}, t.icon + '  ' + t.name);
+      b.onclick = function(){ pick(i); };
+      nav.appendChild(b);
+    });
   });
 }
 
-function pick(i){
+function pick(i, opts){
+  opts = opts || {};
+  stopActiveRecognition();   /* เปลี่ยนเอกสาร ต้องหยุดไมค์ที่ค้างอยู่ก่อนเสมอ กัน zombie recognition */
   cur = TEMPLATES[i]; vals = {}; freeText = '';
-  document.querySelectorAll('.navbtn').forEach(function(b,j){ b.classList.toggle('on', j===i); });
+  /* ใช้ data-i เทียบ ไม่ใช้ตำแหน่งใน DOM เพราะเมนูจัดกลุ่มตามหมวดหมู่ ไม่ใช่ลำดับ TEMPLATES */
+  document.querySelectorAll('.navbtn').forEach(function(b){ b.classList.toggle('on', Number(b.getAttribute('data-i'))===i); });
   document.getElementById('tplName').textContent = cur.icon + ' ' + cur.name;
+  const catLabel = DOCCAT[cur.docCat] || '';
+  const typeLabel = {external:'หนังสือภายนอก (มีตราครุฑ)', internal:'บันทึกข้อความ (ไม่มีตราครุฑ)',
+                      attach:'เอกสารแนบท้าย (ไม่ใช่หนังสือราชการ)', work:'เอกสารวิเคราะห์/แผนงาน'}[cur.doctype] || '';
+  document.getElementById('tplBadges').innerHTML =
+    '<span class="badge cat">' + (CAT_ICON[cur.docCat]||'') + ' ' + catLabel + '</span>' +
+    '<span class="badge type">' + typeLabel + '</span>';
   document.getElementById('tplHint').textContent = cur.hint || '';
-  (cur.fields||[]).forEach(function(f){ if(f.d) vals[f.k]=f.d; else if(f.t==='select') vals[f.k]=f.o[0]; });
+  (cur.fields||[]).forEach(function(f){
+    if (f.d) vals[f.k]=f.d;
+    else if (f.t==='select'){ const opts = f.optionsFn ? f.optionsFn(vals) : f.o; vals[f.k]=opts[0]; }
+  });
   /* ตั้งชนิดหนังสือเริ่มต้นตามธรรมชาติของเอกสารนั้น แล้วผู้ใช้เปลี่ยนได้ */
   DOCKIND = (cur.doctype === 'internal') ? 'internal' : 'external';
   syncKind();
   setMode('form');
+  /* คลิกเลือกเอกสารจากเมนูซ้ายได้ทุกขั้นตอน — พาไปขั้นตอนที่ ๒ (รายละเอียดหนังสือ) ให้อัตโนมัติเสมอ
+     ยกเว้นตอน bootstrap ครั้งแรกหรือกำลังกู้คืนร่างเดิม (skipStepJump) ซึ่งผู้เรียกกำหนดขั้นตอนเริ่มต้นเองอยู่แล้ว */
+  if (!opts.skipStepJump && typeof wizStep !== 'undefined' && wizStep !== 2) showWizStep(2);
 }
 
 /* ---------- ขั้นที่ ๑ ชนิดหนังสือ ---------- */
@@ -2014,12 +2319,19 @@ function setKind(k){ DOCKIND = k; syncKind(); render(); }
 function syncKind(){
   const box = document.getElementById('stepKind');
   const isDoc = cur && (cur.doctype === 'external' || cur.doctype === 'internal');
-  box.style.display = isDoc ? 'flex' : 'none';
+  /* หมวดหนังสือภายนอก (docCat EXTERNAL) เป็นหนังสือภายนอกเสมอ และหมวดบันทึกข้อความ (docCat MEMO)
+     เป็นหนังสือภายในเสมอ ตามระเบียบ — ไม่ให้เลือกสลับข้ามหมวดตามที่ผู้ใช้ระบุ
+     จึงซ่อนขั้นตอนเลือกชนิดหนังสือทั้งกล่องไปเลยสำหรับ ๒ หมวดนี้ */
+  const canSwitch = isDoc && cur.docCat !== 'EXTERNAL' && cur.docCat !== 'MEMO';
+  box.style.display = canSwitch ? 'flex' : 'none';
+  /* กันกรณีร่างเก่าที่บันทึกไว้ก่อนมีกฎนี้ยังค้างค่า DOCKIND ผิดฝั่งอยู่ ให้บังคับกลับตามธรรมชาติของเอกสารนั้นเสมอ */
+  if (isDoc && !canSwitch) DOCKIND = cur.doctype;
   document.getElementById('kExt').classList.toggle('on', DOCKIND === 'external');
   document.getElementById('kInt').classList.toggle('on', DOCKIND === 'internal');
 }
 
 function setMode(m){
+  stopActiveRecognition();   /* สลับโหมด = DOM ของช่องเดิมจะถูกทำลาย ต้องหยุดไมค์ก่อน */
   mode = m;
   document.getElementById('tabForm').classList.toggle('on', m==='form');
   document.getElementById('tabFree').classList.toggle('on', m==='free');
@@ -2027,6 +2339,7 @@ function setMode(m){
 }
 
 function renderFields(){
+  stopActiveRecognition();   /* กันซ้ำอีกชั้น: renderFields() ล้าง DOM ของช่องกรอกทั้งหมดทุกครั้งที่เรียก */
   const box = document.getElementById('fields'); box.innerHTML='';
   document.getElementById('micTip').style.display = SR ? 'flex' : 'none';
   if (!cur){ box.appendChild(el('p',{class:'hint'},'เลือกประเภทเอกสารจากเมนูด้านซ้าย')); return; }
@@ -2041,13 +2354,16 @@ function renderFields(){
     ta.value = freeText;
     ta.oninput = function(){ freeText = ta.value; render(); };
     row.appendChild(ta); row.appendChild(micBtn(ta,function(){ freeText=ta.value; render(); }));
-    f.appendChild(row); f.appendChild(el('div',{class:'interim'}));
+    f.appendChild(row); f.appendChild(el('div',{class:'interim','aria-live':'polite'}));
     g.appendChild(f); box.appendChild(g);
     return;
   }
 
   const g = el('div',{class:'grid'});
   (cur.fields||[]).forEach(function(fd){
+    /* showIf: ข้ามฟิลด์ที่เงื่อนไขไม่ผ่าน (เช่น ช่อง "ระบุเอง" ที่ยังไม่ถูกเลือก)
+       ค่าที่กรอกไว้ก่อนหน้ายังอยู่ใน vals ครบ แค่ไม่แสดงผล ไม่ใช่ถูกลบทิ้ง */
+    if (fd.showIf && !fd.showIf(vals)) return;
     const f = el('div',{class:'f' + (fd.w?' wide':'')});
     f.appendChild(el('label',null,fd.l));
     if (fd.n) f.appendChild(el('span',{class:'note'},fd.n));
@@ -2055,8 +2371,13 @@ function renderFields(){
     let inp;
     if (fd.t === 'select'){
       inp = el('select');
-      fd.o.forEach(function(o){ const op=el('option',null,o); op.value=o; inp.appendChild(op); });
-      inp.value = vals[fd.k] || fd.o[0];
+      /* optionsFn: ตัวเลือกไดนามิกตามค่าฟิลด์อื่น (เช่น ผู้รับกรองตามผู้ส่งที่เลือกไว้) */
+      const opts = fd.optionsFn ? fd.optionsFn(vals) : fd.o;
+      opts.forEach(function(o){ const op=el('option',null,o); op.value=o; inp.appendChild(op); });
+      /* ถ้าค่าที่เคยเลือกไว้ไม่อยู่ในตัวเลือกชุดใหม่แล้ว (บริบทเปลี่ยน) ให้ตกกลับตัวเลือกแรก
+         กันผู้รับจากบริบทเดิมติดค้างเป็นค่าที่มองไม่เห็นแต่ยังถูกใช้ประกอบ prompt อยู่ */
+      if (!(vals[fd.k] && opts.indexOf(vals[fd.k]) > -1)) vals[fd.k] = opts[0];
+      inp.value = vals[fd.k];
     } else if (fd.t === 'ta'){
       inp = el('textarea',{rows: fd.rows||'3', placeholder: fd.p||''});
       inp.value = vals[fd.k]||'';
@@ -2064,17 +2385,28 @@ function renderFields(){
       inp = el('input',{type:'text', placeholder: fd.p||''});
       inp.value = vals[fd.k]||'';
     }
-    inp.oninput = inp.onchange = function(){ vals[fd.k] = inp.value; render(); };
+    inp.oninput = inp.onchange = function(){
+      vals[fd.k] = inp.value;
+      /* reactive: ฟิลด์นี้มีผลต่อตัวเลือก/การแสดงผลของฟิลด์อื่น ต้องสร้างชุดฟิลด์ใหม่ทั้งหมด
+         (เฉพาะ select ที่ทำเครื่องหมายไว้ ไม่ใช่ทุกช่อง เพื่อไม่ให้ผู้ใช้เสียโฟกัสตอนพิมพ์ข้อความยาว) */
+      if (fd.reactive) renderFields(); else render();
+    };
     row.appendChild(inp);
     if (fd.t !== 'select') row.appendChild(micBtn(inp,function(){ vals[fd.k]=inp.value; render(); }));
     f.appendChild(row);
-    if (fd.t !== 'select') f.appendChild(el('div',{class:'interim'}));
+    if (fd.t !== 'select') f.appendChild(el('div',{class:'interim','aria-live':'polite'}));
     g.appendChild(f);
   });
   box.appendChild(g);
 }
 
-function clearForm(){ vals={}; freeText=''; (cur&&cur.fields||[]).forEach(function(f){ if(f.t==='select')vals[f.k]=f.o[0]; }); renderFields(); render(); }
+function clearForm(){
+  vals={}; freeText='';
+  (cur&&cur.fields||[]).forEach(function(f){
+    if (f.t==='select'){ const opts = f.optionsFn ? f.optionsFn(vals) : f.o; vals[f.k]=opts[0]; }
+  });
+  renderFields(); render();
+}
 
 function render(){
   const pv = document.getElementById('pv');
@@ -2088,25 +2420,43 @@ function render(){
   document.getElementById('cnt').textContent = txt.length.toLocaleString('th-TH') + ' ตัวอักษร';
   document.getElementById('bMask').textContent = OPTS.mask ? '🔒 ปิดบังข้อมูลส่วนบุคคล' : '⚠️ ส่งข้อมูลส่วนบุคคลจริง';
   document.getElementById('bMask').className = 'badge ' + (OPTS.mask ? 'pdpa' : 'warnbadge');
+  if (typeof wizStep !== 'undefined' && wizStep === 3) renderWizSummary();
+  if (typeof saveDraft === 'function') saveDraft();
 }
 
 function promptText(){ return document.getElementById('pv').textContent; }
 
+/* cb(ok) — ok=true ถ้าคัดลอกสำเร็จจริง (ไม่ใช่แค่ไม่มี error) เพื่อให้ผู้เรียกแจ้งผู้ใช้ได้ถูกต้อง */
 function doCopy(cb){
   const t = promptText();
   if (navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(t).then(cb, function(){ fallbackCopy(t); cb(); });
-  } else { fallbackCopy(t); cb(); }
+    navigator.clipboard.writeText(t).then(function(){ cb(true); }, function(){ cb(fallbackCopy(t)); });
+  } else { cb(fallbackCopy(t)); }
 }
 function fallbackCopy(t){
   const a = document.createElement('textarea');
   a.value = t; a.style.position='fixed'; a.style.opacity='0';
   document.body.appendChild(a); a.select();
-  try{ document.execCommand('copy'); }catch(e){}
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
   document.body.removeChild(a);
+  return ok;
 }
-function copyOnly(){ doCopy(function(){ toast('คัดลอก prompt แล้ว'); }); }
-function copyOpen(){ doCopy(function(){ toast('คัดลอกแล้ว — กำลังเปิด Gemini'); window.open('https://gemini.google.com/app','_blank','noopener'); }); }
+function copyOnly(){
+  doCopy(function(ok){
+    if (!ok){ toast('คัดลอกไม่สำเร็จ — กรุณาเลือกข้อความด้วยตนเองแล้วกด Ctrl+C'); return; }
+    toast('คัดลอก prompt แล้ว');
+    const badge = document.getElementById('copyStatus');
+    if (badge){ badge.style.display='inline-block'; clearTimeout(window.__copyStatusTimer); window.__copyStatusTimer = setTimeout(function(){ badge.style.display='none'; }, 2500); }
+  });
+}
+function copyOpen(){
+  doCopy(function(ok){
+    if (!ok){ toast('คัดลอกไม่สำเร็จ — กรุณาเลือกข้อความด้วยตนเองแล้วกด Ctrl+C'); return; }
+    toast('คัดลอกแล้ว — กำลังเปิด Gemini');
+    window.open('https://gemini.google.com/app','_blank','noopener,noreferrer');
+  });
+}
 
 /* ---------- ตั้งค่า ---------- */
 /* ---------- ซิงก์ค่าตั้งค่า ---------- */
@@ -2148,70 +2498,199 @@ async function doPull(){
   } catch(e){ toast('ดึงไม่สำเร็จ: ' + e.message); }
 }
 
+/* ค่าที่ยังไม่ได้บันทึก ระหว่างเปิดฟอร์มตั้งค่าอยู่ — คงไว้เมื่อสลับ "ระดับหน่วยงาน"
+   เพื่อไม่ให้ข้อมูลที่เพิ่งพิมพ์ในช่องอื่นหายไปตอนสลับมุมมอง (ก่อนกดบันทึกจริง)
+   เก็บแยกตาม containerId เพราะฟอร์มนี้ใช้ซ้ำได้ ๒ ที่พร้อมกัน (modal ตั้งค่า + ขั้นตอนที่ ๑ ของ wizard) */
+const settingsDrafts = {};
+
+function currentSettingsLevel(containerId){
+  containerId = containerId || 'setFields';
+  const sel = document.querySelector('input[name="orgLevelRadio_'+containerId+'"]:checked');
+  return sel ? sel.value : (S().orgLevel || 'province');
+}
+function captureSettingsDraft(containerId){
+  const o = {};
+  document.querySelectorAll('#'+containerId+' input[data-k]').forEach(function(i){ o[i.getAttribute('data-k')] = i.value; });
+  settingsDrafts[containerId] = Object.assign({}, settingsDrafts[containerId], o);
+}
+
 function openSettings(){
-  const box = document.getElementById('setFields'); box.innerHTML='';
-  const s = S();
-  SETTINGS_FIELDS.forEach(function(p){
-    const f = el('div',{class:'f'});
-    f.appendChild(el('label',null,p[1]));
-    const row = el('div',{class:'inrow'});
-    const i = el('input',{type:'text','data-k':p[0]}); i.value = s[p[0]]||'';
-    row.appendChild(i); row.appendChild(micBtn(i,null));
-    f.appendChild(row); f.appendChild(el('div',{class:'interim'}));
-    box.appendChild(f);
-  });
+  settingsDrafts.setFields = null;   /* เปิดใหม่ทุกครั้งเริ่มจากค่าที่บันทึกไว้จริงเสมอ ไม่ใช่ค่าค้างจากครั้งก่อน */
+  renderSettingsFields('setFields');
   syncUI();
   document.getElementById('mask').classList.add('on');
 }
-function closeSettings(){ document.getElementById('mask').classList.remove('on'); }
-function saveSettings(){
-  const o = {};
-  document.querySelectorAll('#setFields input').forEach(function(i){ o[i.getAttribute('data-k')] = i.value; });
-  try{ localStorage.setItem(SKEY, JSON.stringify(o)); }catch(e){ toast('บันทึกไม่สำเร็จ: เบราว์เซอร์ปิด localStorage'); return; }
+
+/* containerId: 'setFields' (modal ตั้งค่า) หรือ 'wizStep1Fields' (ขั้นตอนที่ ๑ ของ wizard) — logic เดียวกันทุกประการ */
+function renderSettingsFields(containerId){
+  const box = document.getElementById(containerId); if(!box) return; box.innerHTML='';
+  const s = Object.assign({}, S(), settingsDrafts[containerId] || {});
+  const level = s.orgLevel || 'province';
+  const radioName = 'orgLevelRadio_' + containerId;
+
+  /* แถบเลือกระดับหน่วยงาน — กรองว่าจะแสดงช่องกรอกกลุ่มใดเป็นหลักเท่านั้น
+     ไม่กระทบการเลือก "ลงนามในนาม" ตอนร่างหนังสือ ซึ่งยังเลือกได้ทุกระดับเสมอทุกแบบฟอร์ม */
+  const levelBox = el('div',{class:'f wide'});
+  levelBox.appendChild(el('label',null,'ระดับหน่วยงานของท่าน'));
+  levelBox.appendChild(el('span',{class:'note'},'กำหนดว่าจะแสดงช่องกรอกกลุ่มใดเป็นหลัก — ไม่บังคับกรอกข้อมูลอีกระดับที่ไม่เกี่ยวข้อง ข้อมูลที่กรอกไว้เดิมของอีกระดับจะไม่หายไปแม้ไม่แสดงผล'));
+  const radRow = el('div',{class:'inrow',style:'gap:16px;flex-wrap:wrap'});
+  [['province','ระดับจังหวัด'],['district','ระดับอำเภอ']].forEach(function(pair){
+    const lbl = el('label',{style:'display:flex;gap:6px;align-items:center;font-weight:400;cursor:pointer'});
+    const rad = el('input',{type:'radio',name:radioName,value:pair[0]});
+    rad.checked = (level === pair[0]);
+    rad.onchange = function(){ captureSettingsDraft(containerId); settingsDrafts[containerId].orgLevel = pair[0]; renderSettingsFields(containerId); };
+    lbl.appendChild(rad); lbl.appendChild(document.createTextNode(pair[1]));
+    radRow.appendChild(lbl);
+  });
+  levelBox.appendChild(radRow);
+  box.appendChild(levelBox);
+
+  SETTINGS_FIELDS.forEach(function(p){
+    if (p[2] !== 'all' && p[2] !== level) return;   /* กรองช่องตามระดับหน่วยงานที่เลือก */
+    const f = el('div',{class:'f'});
+    const label = (p[0] === 'province' && level === 'district') ? 'จังหวัดต้นสังกัด' : p[1];
+    f.appendChild(el('label',null,label));
+    const row = el('div',{class:'inrow'});
+    const i = el('input',{type:'text','data-k':p[0]}); i.value = s[p[0]]||'';
+    row.appendChild(i); row.appendChild(micBtn(i,null));
+    f.appendChild(row); f.appendChild(el('div',{class:'interim','aria-live':'polite'}));
+    box.appendChild(f);
+  });
+}
+function closeSettings(){ stopActiveRecognition(); settingsDrafts.setFields = null; document.getElementById('mask').classList.remove('on'); }
+/* บันทึกจาก containerId ที่ระบุ — merge ทับค่าที่บันทึกไว้เดิมทั้งหมดก่อนเสมอ ไม่ใช่เขียนทับด้วยเฉพาะช่องที่มองเห็นอยู่ตอนนี้
+   ไม่เช่นนั้นข้อมูลของอีกระดับหน่วยงานที่ถูกซ่อนไว้ (เช่น ข้อมูลอำเภอ ขณะดูมุมมองจังหวัด) จะหายไปทันทีที่กดบันทึก */
+function commitSettingsFrom(containerId){
+  const o = Object.assign({}, S());
+  document.querySelectorAll('#'+containerId+' input[data-k]').forEach(function(i){ o[i.getAttribute('data-k')] = i.value; });
+  o.orgLevel = currentSettingsLevel(containerId);
+  try{ localStorage.setItem(SKEY, JSON.stringify(o)); }catch(e){ toast('บันทึกไม่สำเร็จ: เบราว์เซอร์ปิด localStorage'); return false; }
   document.getElementById('subTitle').textContent = o.officeName || DEFAULTS.officeName;
+  return true;
+}
+function saveSettings(){
+  if (!commitSettingsFrom('setFields')) return;
   closeSettings(); render(); toast('บันทึกค่าตั้งต้นแล้ว');
 }
-function resetSettings(){ try{ localStorage.removeItem(SKEY); }catch(e){} closeSettings(); openSettings(); render(); toast('คืนค่าเริ่มต้นแล้ว'); }
+/* ก่อนหน้านี้ resetSettings() ลบข้อมูลทันทีโดยไม่มีการยืนยัน — เพิ่ม dialog ยืนยันก่อนลบเสมอ
+   ป้องกันการกดพลาดแล้วค่าตั้งค่าหน่วยงานทั้งหมดหายทันที (ไม่มีทาง undo เพราะ localStorage.removeItem ทำงานทันที) */
+function resetSettings(){
+  const s = S();
+  const hasData = Object.keys(DEFAULTS).some(function(k){ return (s[k]||'') !== (DEFAULTS[k]||''); });
+  if (hasData && !confirm('ยืนยันคืนค่าเริ่มต้น?\n\nการกระทำนี้จะลบค่าตั้งค่าหน่วยงานทั้งหมดที่กรอกไว้ในเครื่องนี้ (ชื่อผู้ลงนาม เบอร์โทร อีเมล ฯลฯ) และไม่สามารถกู้คืนได้')) return;
+  try{ localStorage.removeItem(SKEY); }catch(e){ toast('ลบไม่สำเร็จ: เบราว์เซอร์ปิด localStorage'); return; }
+  /* ตรวจยืนยันว่าลบสำเร็จจริงจาก source of truth (localStorage) ก่อนแจ้งผู้ใช้ว่าสำเร็จ
+     ไม่ใช่แค่ "สันนิษฐาน" ว่าสำเร็จ — ป้องกันกรณีเบราว์เซอร์บาง context ปฏิเสธ removeItem เงียบ ๆ */
+  const verified = localStorage.getItem(SKEY) === null;
+  closeSettings(); openSettings(); render();
+  toast(verified ? 'ลบข้อมูลเรียบร้อยแล้ว — คืนค่าเริ่มต้นแล้ว' : 'ลบไม่สำเร็จ กรุณาลองใหม่');
+}
 
 /* =========================================================
    ๕) ปุ่มเสียงพิมพ์ (Web Speech API)
    ========================================================= */
+/* ตรวจ feature ก่อนใช้งานเสมอ — ไม่อ้างว่าใช้ได้ทุกเบราว์เซอร์
+   รองรับ: Chrome/Edge desktop, Chrome Android (ยืนยันจริงในโปรเจกต์นี้)
+   ไม่รองรับ: Firefox, Safari — ปุ่มจะถูกซ่อนแบบ graceful fallback (ยังพิมพ์ด้วยแป้นพิมพ์ได้ตามปกติ) */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let activeRec = null;
+let activeRec = null;          /* instance ที่กำลังฟังอยู่ (มีได้ทีละ ๑ เท่านั้น) */
+let activeRecBtn = null;       /* ปุ่มที่เป็นเจ้าของ instance ข้างต้น ใช้คืนสถานะ UI ตอนถูกสั่งหยุดจากที่อื่น */
+
+/* หยุดการรับเสียงที่ค้างอยู่ (ถ้ามี) — เรียกก่อนเปลี่ยนเอกสาร/โหมด/ปิด modal/ออกจากหน้า
+   เพื่อไม่ให้เกิด "zombie recognition" ที่ยังทำงานอยู่เบื้องหลังหลัง DOM ของช่องเดิมถูกทำลายไปแล้ว */
+function stopActiveRecognition(){
+  if (!activeRec) return;
+  const r = activeRec;
+  try { r.onresult = null; r.onerror = null; r.onend = null; r.stop(); } catch(e){}
+  if (activeRecBtn){ activeRecBtn.classList.remove('rec'); activeRecBtn.setAttribute('aria-pressed','false'); activeRecBtn.setAttribute('aria-label','เริ่มพิมพ์ด้วยเสียง'); }
+  activeRec = null; activeRecBtn = null;
+}
+/* หยุดไมค์อัตโนมัติเมื่อออกจากหน้า/สลับแท็บ กัน permission ค้างและ memory leak */
+window.addEventListener('pagehide', stopActiveRecognition);
+document.addEventListener('visibilitychange', function(){ if (document.hidden) stopActiveRecognition(); });
+
+const MIC_ERR_TH = {
+  'not-allowed':        'ไม่สามารถใช้ไมโครโฟนได้ กรุณาอนุญาตสิทธิ์ในเบราว์เซอร์',
+  'permission-denied':  'ไม่สามารถใช้ไมโครโฟนได้ กรุณาอนุญาตสิทธิ์ในเบราว์เซอร์',
+  'audio-capture':      'ไม่พบไมโครโฟนในอุปกรณ์นี้ กรุณาตรวจสอบการเชื่อมต่อไมโครโฟน',
+  'no-speech':          'ไม่พบเสียงพูด กรุณาลองพูดใหม่อีกครั้ง',
+  'network':            'ต่ออินเทอร์เน็ตไม่ได้ — การแปลงเสียงต้องใช้อินเทอร์เน็ต',
+  'service-not-allowed': 'บริการรู้จำเสียงไม่พร้อมใช้งานขณะนี้ กรุณาลองใหม่อีกครั้ง',
+  'language-not-supported': 'เบราว์เซอร์นี้ไม่รองรับการรับเสียงภาษาไทย'
+};
 
 function micBtn(target, onDone){
-  const b = el('button',{class:'mic',type:'button',title:'กดเพื่อพูด กดอีกครั้งเพื่อหยุด'},'🎤');
-  if (!SR){ b.style.display='none'; return b; }
+  const b = el('button',{class:'mic',type:'button','aria-pressed':'false','aria-label':'เริ่มพิมพ์ด้วยเสียง',title:'กดเพื่อพูด กดอีกครั้งเพื่อหยุด'},'🎤');
+  if (!SR){
+    /* ไม่รองรับ — ซ่อนปุ่มแบบ graceful fallback ผู้ใช้ยังพิมพ์ด้วยแป้นพิมพ์ได้ตามปกติ ห้ามอ้างว่าใช้ได้ทุกที่ */
+    b.style.display='none'; b.disabled = true;
+    return b;
+  }
   b.onclick = function(){
-    if (activeRec){ activeRec.stop(); return; }
+    /* กดปุ่มเดิมซ้ำขณะกำลังฟังอยู่ = สั่งหยุด (ไม่ต้องเริ่มใหม่) */
+    if (activeRec && activeRecBtn === b){ stopActiveRecognition(); return; }
+    /* กำลังฟังช่องอื่นอยู่ ให้หยุดช่องเดิมก่อน แล้ว "เริ่มฟังช่องใหม่ทันที" (ไม่ใช่แค่หยุดเฉย ๆ ต้องคลิกซ้ำ) */
+    if (activeRec) stopActiveRecognition();
+
     const r = new SR();
     r.lang='th-TH'; r.continuous=true; r.interimResults=true;
     const tip = target.parentElement.parentElement.querySelector('.interim');
-    const base = target.value;
+
+    /* บันทึกตำแหน่งเคอร์เซอร์ ณ ตอนเริ่มฟัง เพื่อแทรกข้อความ ณ ตำแหน่งนั้น (ไม่ใช่ต่อท้ายเสมอ)
+       ถ้าตรวจตำแหน่งไม่ได้อย่างปลอดภัย (เช่น input ชนิดที่ไม่รองรับ selectionStart) ให้ fallback เป็นต่อท้าย */
+    let insertAt = target.value.length;
+    try {
+      if (typeof target.selectionStart === 'number') insertAt = target.selectionStart;
+    } catch(e){ insertAt = target.value.length; }
+    const before = target.value.slice(0, insertAt);
+    const after  = target.value.slice(insertAt);
     let finalAdd = '';
-    r.onstart = function(){ activeRec=r; b.classList.add('rec'); if(tip)tip.textContent='กำลังฟัง...'; };
+    let lastFinalizedIndex = -1;   /* กัน final transcript ถูกเพิ่มซ้ำ เมื่อ onresult ยิงซ้ำ index เดิม */
+
+    r.onstart = function(){
+      activeRec = r; activeRecBtn = b;
+      b.classList.add('rec'); b.setAttribute('aria-pressed','true'); b.setAttribute('aria-label','หยุดพิมพ์ด้วยเสียง');
+      if (tip) tip.textContent = 'กำลังฟัง...';
+    };
     r.onresult = function(ev){
       let interim = '';
-      for (let i=ev.resultIndex; i<ev.results.length; i++){
-        const s = ev.results[i][0].transcript;
-        if (ev.results[i].isFinal) finalAdd += (finalAdd?' ':'') + s.trim();
-        else interim += s;
+      for (let i = ev.resultIndex; i < ev.results.length; i++){
+        const res = ev.results[i];
+        if (res.isFinal){
+          if (i > lastFinalizedIndex){   /* ประมวลผล final แต่ละ index เพียงครั้งเดียว */
+            finalAdd += (finalAdd ? ' ' : '') + res[0].transcript.trim();
+            lastFinalizedIndex = i;
+          }
+        } else interim += res[0].transcript;
       }
-      const join = base && finalAdd ? (base.replace(/\s+$/,'') + ' ') : base;
-      target.value = join + finalAdd;
+      /* รักษาช่องว่างก่อน/หลังข้อความเดิมให้ถูกต้อง ไม่เขียนทับข้อความเดิมโดยไม่ตั้งใจ */
+      const gapBefore = (before && !/\s$/.test(before) && finalAdd) ? ' ' : '';
+      const gapAfter  = (after && !/^\s/.test(after) && finalAdd) ? ' ' : '';
+      target.value = before + gapBefore + finalAdd + gapAfter + after;
+      /* เลื่อนเคอร์เซอร์ไปท้ายข้อความที่เพิ่งแทรก เพื่อพิมพ์ต่อได้ตามธรรมชาติ */
+      const newPos = (before + gapBefore + finalAdd).length;
+      try { target.setSelectionRange(newPos, newPos); } catch(e){}
       if (tip) tip.textContent = interim ? 'กำลังฟัง: ' + interim : 'กำลังฟัง...';
-      if (onDone) onDone();
+      if (onDone) onDone();   /* อัปเดต form state ผ่านกลไกเดิมของระบบ ไม่แก้ DOM แล้วปล่อยให้ state ไม่ตรงกัน */
     };
     r.onerror = function(ev){
-      b.classList.remove('rec'); activeRec=null;
-      let m = 'ใช้ไมโครโฟนไม่ได้: ' + ev.error;
-      if (ev.error==='not-allowed') m = 'เบราว์เซอร์ไม่อนุญาตให้ใช้ไมโครโฟน — ถ้าเปิดไฟล์แบบดับเบิลคลิก ต้องเปิดผ่านเว็บ (https) แทน';
-      if (ev.error==='network') m = 'ต่ออินเทอร์เน็ตไม่ได้ — การแปลงเสียงต้องใช้อินเทอร์เน็ต';
-      if (tip) tip.textContent='';
-      toast(m);
+      const wasActive = (activeRecBtn === b);
+      if (wasActive){ activeRec = null; activeRecBtn = null; }
+      b.classList.remove('rec'); b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','เริ่มพิมพ์ด้วยเสียง');
+      if (tip) tip.textContent = '';
+      /* 'aborted' เกิดจากการเรียก stop() ของเราเอง (เช่นสลับช่อง) ไม่ใช่ข้อผิดพลาดจริง ไม่ต้องเตือนผู้ใช้ */
+      if (ev.error === 'aborted') return;
+      toast(MIC_ERR_TH[ev.error] || ('ใช้ไมโครโฟนไม่ได้: ' + ev.error));
+      /* ข้อมูลที่พิมพ์ไว้ก่อนหน้า (before/after) ไม่ถูกแตะต้องเลยเมื่อเกิด error — ฟอร์มไม่หาย */
     };
-    r.onend = function(){ b.classList.remove('rec'); activeRec=null; if(tip)tip.textContent=''; if(onDone)onDone(); };
-    try{ r.start(); }catch(e){ toast('เริ่มรับเสียงไม่ได้: ' + e.message); }
+    r.onend = function(){
+      if (activeRecBtn === b){ activeRec = null; activeRecBtn = null; }
+      b.classList.remove('rec'); b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','เริ่มพิมพ์ด้วยเสียง');
+      if (tip) tip.textContent = '';
+      if (onDone) onDone();
+    };
+    try{ r.start(); }
+    catch(e){ toast('เริ่มรับเสียงไม่ได้: ' + e.message); activeRec = null; activeRecBtn = null; }
   };
   return b;
 }
@@ -2749,11 +3228,222 @@ function initOpts(){
   sel.value = OPTS.out;
 }
 
+/* =========================================================
+   ๗) Wizard ๕ ขั้นตอน
+   ห่อ UI เดิม (ที่ทดสอบแล้ว) เป็นขั้นตอน ไม่แก้ logic การประกอบ prompt/สร้างไฟล์ใด ๆ
+   ========================================================= */
+const WIZ_KEY = 'cdd_wizard_draft_v1';
+const WIZ_STEP_LABELS = ['ข้อมูลหน่วยงาน','รายละเอียดหนังสือ','สร้าง Prompt','รับร่างจาก AI','ตรวจสอบและดาวน์โหลด'];
+let wizStep = 1;
+let wizMaxReached = 1;   /* ขั้นสูงสุดที่เคยไปถึงแล้ว — ใช้ตัดสินว่าจุดใดใน step bar คลิกย้อนกลับได้ */
+
+function buildWizBar(){
+  const bar = document.getElementById('wizBar'); if(!bar) return; bar.innerHTML='';
+  WIZ_STEP_LABELS.forEach(function(label, i){
+    const n = i+1;
+    const cls = 'wiz-dot' + (n<wizStep?' done':'') + (n===wizStep?' current':'') + (n<=wizMaxReached?' clickable':'');
+    const dot = el('div',{class:cls, role:'tab', 'aria-selected': n===wizStep?'true':'false'});
+    dot.appendChild(el('div',{class:'wiz-num'}, n<wizStep?'✓':String(n)));
+    dot.appendChild(el('div',{class:'wiz-label'}, 'ขั้นที่ '+n+': '+label));
+    if (n <= wizMaxReached && n !== wizStep){
+      dot.setAttribute('tabindex','0');
+      dot.onclick = function(){ goToWizStep(n); };
+      dot.onkeydown = function(e){ if (e.key==='Enter' || e.key===' '){ e.preventDefault(); goToWizStep(n); } };
+    }
+    bar.appendChild(dot);
+  });
+}
+
+function showWizStep(n){
+  wizStep = n;
+  if (n > wizMaxReached) wizMaxReached = n;
+  for (let i=1;i<=5;i++){
+    const p = document.getElementById('wizPanel'+i);
+    if (p) p.classList.toggle('on', i===n);
+  }
+  buildWizBar();
+  if (n===1) renderSettingsFields('wizStep1Fields');
+  if (n===3) renderWizSummary();
+  if (n===5) updateDownloadState();
+  saveDraft();
+  const bar = document.getElementById('wizBar');
+  if (bar) bar.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function goToWizStep(n){ stopActiveRecognition(); showWizStep(n); }
+
+/* แสดง error ข้างช่องที่ระบุ เลื่อนไปหา และโฟกัสให้อัตโนมัติ (ตาม requirement "เลื่อนไปและ focus ช่องแรกที่ไม่ผ่าน validation") */
+function showFieldError(inputEl, msg){
+  clearFieldErrors();
+  if (!inputEl){ toast(msg); return; }
+  inputEl.classList.add('err-field');
+  const err = el('div',{class:'err-msg', id:'tmpFieldErr'}, '⚠️ ' + msg);
+  inputEl.insertAdjacentElement('afterend', err);
+  inputEl.scrollIntoView({behavior:'smooth', block:'center'});
+  inputEl.focus();
+}
+function clearFieldErrors(){
+  document.querySelectorAll('.err-field').forEach(function(e){ e.classList.remove('err-field'); });
+  const old = document.getElementById('tmpFieldErr'); if (old) old.remove();
+}
+
+function validateWizStep(n){
+  clearFieldErrors();
+  if (n === 1){
+    const level = currentSettingsLevel('wizStep1Fields');
+    const key = (level === 'district') ? 'district' : 'officeName';
+    const inp = document.querySelector('#wizStep1Fields input[data-k="'+key+'"]');
+    const val = inp ? inp.value.trim() : '';
+    if (!val){
+      showFieldError(inp, level==='district' ? 'กรุณากรอกชื่ออำเภอก่อนไปขั้นตอนถัดไป' : 'กรุณากรอกชื่อสำนักงานก่อนไปขั้นตอนถัดไป');
+      return false;
+    }
+    if (!commitSettingsFrom('wizStep1Fields')) return false;
+    document.getElementById('subTitle').textContent = S().officeName;
+    return true;
+  }
+  if (n === 2){
+    if (!cur){ toast('กรุณาเลือกประเภทเอกสารจากเมนูด้านซ้ายก่อน'); return false; }
+    return true;
+  }
+  return true;
+}
+
+function wizNext(){ if (validateWizStep(wizStep) && wizStep < 5) showWizStep(wizStep+1); }
+function wizBack(){ if (wizStep > 1) showWizStep(wizStep-1); }
+
+function wizStartOver(){
+  if (!confirm('ยืนยันเริ่มใหม่?\n\nร่างที่กรอกไว้ทั้งหมด (แบบฟอร์ม, Prompt, ร่างที่วางไว้) จะถูกลบทันทีและไม่สามารถกู้คืนได้\n\n(ค่าตั้งค่าหน่วยงานในขั้นตอนที่ ๑ จะไม่ถูกลบ เพราะเป็นข้อมูลที่ใช้ซ้ำได้กับหนังสือฉบับต่อไป)')) return;
+  /* ระงับ autosave ตลอดช่วงรีเซ็ต ไม่งั้น pick()/showWizStep()/render() ด้านล่างจะเขียนร่างกลับทันที */
+  draftSuspended = true;
+  clearDraft();
+  vals = {}; freeText = '';
+  const ta = document.getElementById('docxIn'); if (ta) ta.value = '';
+  const nm = document.getElementById('docxName'); if (nm) nm.value = 'ร่างหนังสือราชการ';
+  wizMaxReached = 1;
+  if (TEMPLATES.length) pick(0, {skipStepJump:true});
+  showWizStep(1);
+  updateDownloadState();
+  clearDraft();          /* ลบซ้ำอีกครั้งเผื่อมีการเขียนแทรกระหว่างทาง */
+  draftSuspended = false;
+  /* ตรวจสอบจาก source of truth จริงก่อนแจ้งผู้ใช้ว่าสำเร็จ */
+  const verified = localStorage.getItem(WIZ_KEY) === null;
+  toast(verified ? 'เริ่มใหม่แล้ว — ข้อมูลร่างเดิมถูกลบเรียบร้อย' : 'ลบร่างไม่สำเร็จ กรุณาลองใหม่');
+}
+
+/* สรุปข้อมูลก่อนสร้าง Prompt (ขั้นตอนที่ ๓) — อ่านค่าจากฟอร์มจริง ไม่มี state แยกซ้ำซ้อน */
+function renderWizSummary(){
+  const box = document.getElementById('wizSummary'); if (!box) return;
+  box.innerHTML='';
+  if (!cur){ box.appendChild(el('p',{class:'hint'},'ยังไม่ได้เลือกประเภทเอกสาร')); return; }
+  const rows = [['ประเภทเอกสาร', cur.icon + ' ' + cur.name], ['หมวดหมู่', DOCCAT[cur.docCat] || '-']];
+  if (mode === 'free'){
+    rows.push(['โหมด', 'พิมพ์อิสระ (AI จะแยกรายละเอียดจากคำบรรยายเอง)']);
+  } else {
+    if (cur.fields && cur.fields.some(function(f){return f.k==='behalf'})) rows.push(['ลงนามในนาม', vals.behalf || '-']);
+    if (cur.fields && cur.fields.some(function(f){return f.k==='toPos'})){
+      const toText = resolveRecipient(vals);
+      rows.push(['ผู้รับหนังสือ', toText || '(ยังไม่ระบุ — จะเว้นว่างไว้ในร่าง)']);
+    }
+    if (cur.fields && cur.fields.some(function(f){return f.k==='closing'})){
+      const fallback = (cur.fields.find(function(f){return f.k==='closing'})||{}).o||[''];
+      rows.push(['วรรคปิดท้าย', resolveClosing(vals, fallback[0])]);
+    }
+  }
+  const tbl = el('table',{style:'width:100%;border-collapse:collapse;font-size:14px'});
+  rows.forEach(function(r){
+    const tr = el('tr');
+    tr.appendChild(el('td',{style:'padding:5px 10px 5px 0;color:var(--ink-2);white-space:nowrap;vertical-align:top'}, r[0]));
+    tr.appendChild(el('td',{style:'padding:5px 0;font-weight:600;color:var(--navy-700)'}, r[1]));
+    tbl.appendChild(tr);
+  });
+  box.appendChild(tbl);
+}
+
+/* เปิด/ปิดปุ่มดาวน์โหลดตามว่าช่องร่างมีข้อความจริงหรือไม่ (ไม่ใช่แค่ whitespace) พร้อมบอกเหตุผล */
+function updateDownloadState(){
+  const ta = document.getElementById('docxIn');
+  const btn = document.getElementById('btnDownload');
+  const reason = document.getElementById('dlReason');
+  if (!ta || !btn || !reason) return;
+  const empty = !ta.value || !ta.value.trim();
+  btn.disabled = empty;
+  reason.textContent = empty ? 'ปุ่มดาวน์โหลดจะใช้งานได้เมื่อวางร่างหนังสือในช่อง "วางร่างหนังสือจาก AI" ด้านบนแล้ว' : '';
+}
+
+/* Draft autosave — debounce กันเขียน localStorage ถี่เกินไปตอนพิมพ์เร็ว ๆ
+   เก็บเฉพาะ state ที่จำเป็น ไม่เก็บค่าตั้งค่าหน่วยงาน (อันนั้นอยู่ใน SKEY แยกอยู่แล้ว) */
+let saveDraftTimer = null;
+/* กันการเขียน draft กลับทับหลังผู้ใช้สั่งลบ — เพราะ wizStartOver() เรียก pick()/showWizStep()
+   ซึ่งทั้งคู่เรียก saveDraft() ต่อ ถ้าไม่มีสวิตช์นี้ ร่างที่เพิ่งลบจะถูกเขียนกลับทันที
+   (race condition ระหว่าง autosave กับ delete) */
+let draftSuspended = false;
+function saveDraft(){
+  if (draftSuspended) return;
+  clearTimeout(saveDraftTimer);
+  saveDraftTimer = setTimeout(function(){
+    if (draftSuspended) return;   /* เช็คซ้ำตอน timer ยิงจริง เผื่อถูกสั่งลบระหว่างรอ debounce */
+    try{
+      const draft = {
+        v: 1, step: wizStep, maxReached: wizMaxReached,
+        templateName: cur ? cur.name : null, mode: mode, vals: vals, freeText: freeText,
+        docxIn: (document.getElementById('docxIn')||{}).value || '',
+        docxName: (document.getElementById('docxName')||{}).value || ''
+      };
+      localStorage.setItem(WIZ_KEY, JSON.stringify(draft));
+    } catch(e){}
+  }, 400);
+}
+function clearDraft(){ clearTimeout(saveDraftTimer); try{ localStorage.removeItem(WIZ_KEY); }catch(e){} }
+function loadDraft(){
+  try{ return JSON.parse(localStorage.getItem(WIZ_KEY) || 'null'); } catch(e){ return null; }
+}
+/* คืนค่า true ถ้ากู้คืนร่างสำเร็จ (bootstrap จะข้ามการเริ่มค่าเริ่มต้นถ้าคืนสำเร็จ) */
+function restoreDraftOrInit(){
+  const raw = loadDraft();
+  if (!raw || raw.v !== 1 || !raw.templateName) return false;
+  const idx = TEMPLATES.findIndex(function(t){ return t.name === raw.templateName; });
+  if (idx < 0) return false;
+  pick(idx, {skipStepJump:true});
+  vals = Object.assign({}, vals, raw.vals || {});
+  freeText = raw.freeText || '';
+  setMode(raw.mode === 'free' ? 'free' : 'form');
+  wizMaxReached = raw.maxReached || 1;
+  const ta = document.getElementById('docxIn'); if (ta) ta.value = raw.docxIn || '';
+  const nm = document.getElementById('docxName'); if (nm) nm.value = raw.docxName || 'ร่างหนังสือราชการ';
+  showWizStep(raw.step || 1);
+  updateDownloadState();
+  toast('กู้คืนร่างที่ทำค้างไว้ก่อนหน้านี้แล้ว');
+  return true;
+}
+
+/* เตือนก่อนออกจากหน้าเมื่อมีข้อมูลที่กำลังทำอยู่ (สำรองไว้เผื่อ autosave ไม่ทัน เช่นปิดแท็บกลางคีย์) */
+window.addEventListener('beforeunload', function(e){
+  const hasVals = vals && Object.keys(vals).some(function(k){ return String(vals[k]||'').trim(); });
+  const hasDraftText = (document.getElementById('docxIn')||{}).value;
+  if (wizStep > 1 && (hasVals || hasDraftText)){ e.preventDefault(); e.returnValue = ''; }
+});
+
 /* ---------- start ---------- */
 document.getElementById('subTitle').textContent = S().officeName;
 initOpts();
 buildNav();
-if (TEMPLATES.length) pick(0);
+
+/* ผูก listener ของช่องร่าง (ขั้นตอนที่ ๕) — ต้องผูกหลัง DOM พร้อมแล้ว */
+(function bindStep5(){
+  const ta = document.getElementById('docxIn');
+  const nm = document.getElementById('docxName');
+  if (ta) ta.addEventListener('input', function(){ updateDownloadState(); saveDraft(); });
+  if (nm) nm.addEventListener('input', saveDraft);
+})();
+
+if (TEMPLATES.length){
+  /* พยายามกู้คืนร่างที่ค้างไว้ก่อน ถ้าไม่มีค่อยเริ่มต้นใหม่ที่ขั้นตอนที่ ๑ */
+  if (!restoreDraftOrInit()){
+    pick(0, {skipStepJump:true});
+    showWizStep(1);
+  }
+}
+updateDownloadState();
 </script>
 </body>
 </html>
