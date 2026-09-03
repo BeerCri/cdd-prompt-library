@@ -378,11 +378,11 @@ code{background:#EEF2F7;border-radius:4px;padding:0 4px;font-size:.92em}
       <div class="opts" style="margin-top:12px">
         <div class="opt-sel">
           <label>จัดหน้าแบบ</label>
-          <label class="rad"><input type="radio" name="dxKind" value="external" checked>
+          <label class="rad" id="dxExtRow"><input type="radio" name="dxKind" value="external" checked>
             <span>หนังสือภายนอก — ครุฑ ๓ ซม. ขอบ บน๑.๕ ขวา๒ ล่าง๐.๕ ซ้าย๓</span></label>
-          <label class="rad"><input type="radio" name="dxKind" value="internal">
+          <label class="rad" id="dxIntRow"><input type="radio" name="dxKind" value="internal">
             <span>บันทึกข้อความ — ครุฑ ๑.๕ ซม. หัวเรื่อง ๒๘ พอยต์ ขอบ ๒/๒/๒/๓</span></label>
-          <label class="rad"><input type="radio" name="dxKind" value="plain">
+          <label class="rad" id="dxPlainRow"><input type="radio" name="dxKind" value="plain">
             <span>ข้อความล้วน — ไม่จัดผัง (กำหนดการ/คำกล่าว/ข่าว)</span></label>
         </div>
         <div class="opt-sel">
@@ -1751,30 +1751,15 @@ TEMPLATES.push({
      p:'เช่น เพื่อให้การดำเนินกิจกรรมตามแผนการปฏิบัติงานฯ ไตรมาสที่ ๔ เป็นไปอย่างมีประสิทธิภาพ บรรลุวัตถุประสงค์ และเป็นไปตามห้วงเวลาที่กรมฯ กำหนด เห็นควรดำเนินการ ดังนี้\n๔.๑ อนุมัติโครงการ/กิจกรรม จำนวน ๔ โครงการ งบประมาณ ๘๔,๖๐๐ บาท\n๔.๒ แจ้งอนุมัติโครงการให้หน่วยดำเนินการระดับอำเภอทราบ'},
     {k:'propose',l:'๕. ข้อเสนอ',t:'ta',rows:2,w:1,
      d:'จึงเรียนมาเพื่อโปรดพิจารณา ตามข้อ ๔ หากเห็นชอบโปรดลงนามอนุมัติโครงการ และหนังสือที่เสนอมาพร้อมนี้'},
-    {k:'signers',l:'ลำดับผู้ลงนาม',t:'select',
-     o:['๓ ระดับ — ผอ.กลุ่มงาน เสนอ / พัฒนาการจังหวัด / พัฒนาการจังหวัด ปฏิบัติราชการแทน ผู้ว่าฯ',
-        '๒ ระดับ — ผอ.กลุ่มงาน เสนอ / พัฒนาการจังหวัด',
-        '๑ ระดับ — พัฒนาการจังหวัด'],
-     n:'บันทึกขออนุมัติของ พช.เชียงราย ใช้ ๓ ระดับ'},
-    {k:'proposerName',l:'ชื่อผู้เสนอเรื่อง',p:'ชื่อ-นามสกุล ผู้อำนวยการกลุ่มงาน'},
-    {k:'proposerPos',l:'ตำแหน่งผู้เสนอเรื่อง',p:'เช่น ผู้อำนวยการ' + DEFAULTS.groupName, d:'ผู้อำนวยการ'+DEFAULTS.groupName}
+    {k:'proposerName',l:'ชื่อผู้ลงนาม',p:'ชื่อ-นามสกุล ผู้อำนวยการกลุ่มงาน'},
+    {k:'proposerPos',l:'ตำแหน่งผู้ลงนาม',p:'เช่น ผู้อำนวยการ' + DEFAULTS.groupName, d:'ผู้อำนวยการ'+DEFAULTS.groupName}
   ],
   build:function(v,s){
     var pName = v.proposerName || '........................';
     var pPos  = v.proposerPos  || 'ผู้อำนวยการ' + s.groupName;
-    var lvl3 = '  (๑) ผู้เสนอเรื่อง: "(' + pName + ')" / "' + pPos + '"' +
-               (v.proposerName ? '' : '  (ผู้ใช้ยังไม่ได้ระบุชื่อ ให้เว้นวงเล็บว่างไว้ให้ลงนามจริง)');
-    var lvlDev = '  "(' + s.signerName + ')" / "' + s.signerPos + '"';
-    var lvlGov = '  "(' + s.signerName + ')" / "พัฒนาการจังหวัด ปฏิบัติราชการแทน" / "ผู้ว่าราชการจังหวัด' + s.province + '"';
-    var signBlock;
-    if ((v.signers||'').indexOf('๓ ระดับ')===0){
-      signBlock = '- บล็อกลงนาม ๓ ระดับ ตามธรรมเนียมบันทึกข้อความ (ผู้เสนออยู่ซ้าย ผู้บังคับบัญชาไล่ลงมาทางขวา):\n' +
-        lvl3 + '\n  (๒)' + lvlDev.slice(1) + '\n  (๓)' + lvlGov.slice(1);
-    } else if ((v.signers||'').indexOf('๒ ระดับ')===0){
-      signBlock = '- บล็อกลงนาม ๒ ระดับ:\n' + lvl3 + '\n  (๒)' + lvlDev.slice(1);
-    } else {
-      signBlock = '- บล็อกลงนาม ๑ ระดับ:\n' + lvlDev;
-    }
+    /* ลงนามระดับเดียว: ผู้อำนวยการกลุ่มงานเท่านั้น (ตัดบล็อกพัฒนาการจังหวัด/ปฏิบัติราชการแทนผู้ว่าฯ ออกตามที่ผู้ใช้ระบุ) */
+    var signBlock = '- บล็อกลงนาม (ระดับเดียว): "(' + pName + ')" / "' + pPos + '"' +
+      (v.proposerName ? '' : '  (ผู้ใช้ยังไม่ได้ระบุชื่อ ให้เว้นวงเล็บว่างไว้ให้ลงนามจริง)');
     return P([
       sec('บทบาท', ROLE),
       sec('งานที่ต้องทำ','ร่าง "บันทึกข้อความ" ขออนุมัติโครงการ แบบ ๕ ข้อ ตามรูปแบบที่สำนักงานพัฒนาชุมชนจังหวัด' + s.province + ' ใช้จริง'),
@@ -1787,7 +1772,7 @@ TEMPLATES.push({
         ['๓. ข้อกฎหมาย', v.law ? '\n'+v.law : ''],
         ['๔. ข้อพิจารณา', v.consider ? '\n'+v.consider : ''],
         ['๕. ข้อเสนอ', v.propose],
-        ['ผู้เสนอเรื่อง', v.proposerName ? (v.proposerName + ' ' + (v.proposerPos||'')) : '']
+        ['ผู้ลงนาม', v.proposerName ? (v.proposerName + ' ' + (v.proposerPos||'')) : '']
       ])),
       sec('โครงสร้างที่ต้องได้ (ห้ามเปลี่ยนลำดับ)', P([
         '- บรรทัดบนสุด (กึ่งกลาง): "บันทึกข้อความ" ตัวใหญ่ พร้อมตราครุฑเล็กมุมซ้าย',
@@ -1828,7 +1813,7 @@ TEMPLATES.push({
         '- "เรื่อง  " และ "เรียน  ผู้ว่าราชการจังหวัด' + s.province + '"',
         '- เนื้อหา ๕ ข้อตามลำดับ: ๑. เรื่องเดิม / ๒. ข้อเท็จจริง (แยก ๒.๑ ๒.๒) / ๓. ข้อกฎหมาย (แยก ๓.๑ ๓.๒ ๓.๓) / ๔. ข้อพิจารณา (แยก ๔.๑ ๔.๒) / ๕. ข้อเสนอ',
         '- ข้อ ๕ ปิดด้วย "จึงเรียนมาเพื่อโปรดพิจารณา ตามข้อ ๔ หากเห็นชอบโปรดลงนามอนุมัติโครงการ และหนังสือที่เสนอมาพร้อมนี้"',
-        '- บล็อกลงนาม ๓ ระดับ: ผู้เสนอ (ผู้อำนวยการ' + s.groupName + ') / (' + s.signerName + ') ' + s.signerPos + ' / (' + s.signerName + ') พัฒนาการจังหวัด ปฏิบัติราชการแทน ผู้ว่าราชการจังหวัด' + s.province,
+        '- บล็อกลงนาม (ระดับเดียว): "(........................)" / "ผู้อำนวยการ' + s.groupName + '"',
         '- ใช้เลขไทยทั้งฉบับ จำนวนเงินเขียนตัวเลขตามด้วยวงเล็บตัวอักษร',
         '- ช่อง "วันที่" ให้ระบุเฉพาะ "เดือน ปี" เท่านั้น "ห้ามใส่ตัวเลขวันที่นำหน้าเดือนเด็ดขาด"',
         '- ไม่มีหัวกระดาษที่อยู่ ไม่มี "ขอแสดงความนับถือ"'
@@ -2308,6 +2293,7 @@ function pick(i, opts){
   /* ตั้งชนิดหนังสือเริ่มต้นตามธรรมชาติของเอกสารนั้น แล้วผู้ใช้เปลี่ยนได้ */
   DOCKIND = (cur.doctype === 'internal') ? 'internal' : 'external';
   syncKind();
+  syncDxKind();
   setMode('form');
   /* คลิกเลือกเอกสารจากเมนูซ้ายได้ทุกขั้นตอน — พาไปขั้นตอนที่ ๒ (รายละเอียดหนังสือ) ให้อัตโนมัติเสมอ
      ยกเว้นตอน bootstrap ครั้งแรกหรือกำลังกู้คืนร่างเดิม (skipStepJump) ซึ่งผู้เรียกกำหนดขั้นตอนเริ่มต้นเองอยู่แล้ว */
@@ -2328,6 +2314,26 @@ function syncKind(){
   if (isDoc && !canSwitch) DOCKIND = cur.doctype;
   document.getElementById('kExt').classList.toggle('on', DOCKIND === 'external');
   document.getElementById('kInt').classList.toggle('on', DOCKIND === 'internal');
+}
+
+/* ---------- ขั้นที่ ๕ ตัวเลือก "จัดหน้าแบบ" ตอนแปลงเป็น .docx ----------
+   ล็อกตามหมวดหมู่เดียวกับ syncKind(): หมวดหนังสือภายนอกไม่ให้เลือกจัดหน้าแบบภายใน
+   และหมวดบันทึกข้อความไม่ให้เลือกจัดหน้าแบบภายนอก กันผู้ใช้เลือกผิดฝั่งจนได้ไฟล์ผิดระเบียบ */
+function syncDxKind(){
+  const rowExt = document.getElementById('dxExtRow');
+  const rowInt = document.getElementById('dxIntRow');
+  if (!cur || !rowExt || !rowInt) return;
+  const dxExt = document.querySelector('input[name="dxKind"][value="external"]');
+  const dxInt = document.querySelector('input[name="dxKind"][value="internal"]');
+  if (cur.docCat === 'EXTERNAL'){
+    rowExt.style.display = ''; rowInt.style.display = 'none';
+    if (dxInt.checked) dxExt.checked = true;
+  } else if (cur.docCat === 'MEMO'){
+    rowExt.style.display = 'none'; rowInt.style.display = '';
+    if (dxExt.checked) dxInt.checked = true;
+  } else {
+    rowExt.style.display = ''; rowInt.style.display = '';
+  }
 }
 
 function setMode(m){
@@ -3070,8 +3076,26 @@ function layoutExternal(lines, hasKrut, st){
 
 /* ---------- ผังบันทึกข้อความ (แบบที่ ๒) ---------- */
 const RE_LBL = /^(ส่วนราชการ|ที่|วันที่|เรื่อง)(\s+|$)/;
+/* รวมบรรทัด "ที่ ..." กับ "วันที่ ..." ให้อยู่บรรทัดเดียวกันเสมอตามระเบียบงานสารบรรณ แบบที่ ๒
+   แม้ prompt จะสั่งให้ AI เขียนไว้บรรทัดเดียวกันแล้ว แต่ในทางปฏิบัติ AI มักไม่ทำตาม แยกออกเป็นคนละ
+   บรรทัด (บางครั้งมีบรรทัดว่างคั่นด้วย) จึงต้องซ่อมให้ตรงระเบียบเสมอ ไม่พึ่งการทำตามคำสั่งของ AI ล้วน ๆ */
+function mergeDateLine(lines){
+  const out = lines.slice();
+  for (let i = 0; i < out.length; i++){
+    const s = out[i].trim();
+    if (!/^ที่(\s|$)/.test(s) || /วันที่/.test(s)) continue;
+    let j = i + 1;
+    while (j < out.length && !out[j].trim()) j++;
+    if (j < out.length && /^วันที่(\s|$)/.test(out[j].trim())){
+      out[i] = s.replace(/\s+$/, '') + '  ' + out[j].trim();
+      out.splice(i + 1, j - i);
+    }
+  }
+  return out;
+}
 function layoutInternal(lines, hasKrut){
   const out = [];
+  lines = mergeDateLine(lines);
   const title = runX('บันทึกข้อความ', {bold:true, sz:56});   /* ๒๘ พอยต์ */
   out.push(paraX((hasKrut ? krutRun(KRUT_INT) : '') + TABR + title,
            {tabs:[{v:'center', p:Math.round(USABLE/2)}]}));
